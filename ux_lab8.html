@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шеринг-платформа — управление долевыми арендными обязательствами</title>
+<style>
+:root{
+--bg:#f2f5fb;--sur:#fff;--sur2:#f7f9fe;--sur3:#eef2fa;--line:#e2e8f4;--line2:#cfd8ea;
+--tx:#141d33;--muted:#647192;--faint:#8e9bb8;
+--blue:#2563eb;--blueD:#1b45c4;--blueL:#e7efff;
+--green:#0ea371;--greenL:#e2f7ee;--amber:#d98207;--amberL:#fdf3e2;
+--red:#dc3545;--redL:#fdeced;--violet:#7c4ddb;--violetL:#f1ebfd;
+--cyan:#0d8ba3;--cyanL:#e2f5f9;--lime:#7cc41a;
+--r:12px;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+--sh:0 1px 2px rgba(20,29,51,.06),0 6px 18px rgba(20,29,51,.05);
+--shL:0 22px 60px rgba(20,29,51,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;touch-action:manipulation}
+h1,h2,h3,h4{line-height:1.24;letter-spacing:-.012em}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--sur3)}
+::-webkit-scrollbar-thumb{background:var(--line2);border:3px solid var(--sur3);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) var(--sur3)}
+
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;
+background:radial-gradient(720px 380px at 12% -6%,rgba(37,99,235,.10),transparent 62%),
+radial-gradient(640px 360px at 92% 104%,rgba(14,163,113,.10),transparent 62%),var(--bg)}
+.lcard{width:min(440px,100%);background:var(--sur);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:28px}
+.mark{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;
+background:linear-gradient(140deg,var(--blue),var(--violet));box-shadow:0 8px 20px rgba(37,99,235,.26)}
+.lhead{display:flex;gap:13px;align-items:center;margin-bottom:20px}
+.lhead h1{font-size:19px}
+.lhead p{font-size:12px;color:var(--muted)}
+.lcard h2{font-size:16px;margin-bottom:3px}
+.lead{font-size:13px;color:var(--muted);margin-bottom:16px}
+.hint{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.hint b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-bottom:8px}
+.hrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hrow:last-child{border:none}
+.hrow code{font-family:var(--mono);font-size:11.5px;background:var(--blueL);color:var(--blueD);padding:2px 7px;border-radius:5px}
+.alert{background:var(--redL);border:1px solid #f3c9cd;color:#a51f2c;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tin{max-width:1260px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand .mark{width:34px;height:34px;font-size:15px;border-radius:10px;box-shadow:none}
+.brand b{font-size:14.5px;white-space:nowrap}
+.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{padding:8px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:.15s}
+.nav button:hover{background:var(--sur3);color:var(--tx)}
+.nav button.on{background:var(--blueL);color:var(--blueD)}
+.nav .sep{width:1px;background:var(--line);margin:4px 5px;flex:none}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.wi{text-align:right;line-height:1.25;padding:4px 8px;border-radius:9px;transition:.15s}
+.wi:hover{background:var(--sur3)}
+.wi b{display:block;font-size:13px}
+.wi span{font-size:11px;color:var(--muted)}
+
+.main{max-width:1260px;margin:0 auto;padding:22px 16px 70px}
+.main.testing{padding-bottom:200px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.head h2{font-size:22px}
+.head p{font-size:13px;color:var(--muted);margin-top:4px;max-width:92ch}
+.card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.card+.card{margin-top:14px}
+.card h3{font-size:15px;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:4px;height:15px;border-radius:3px;background:linear-gradient(var(--blue),var(--violet))}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:13px}
+.sp{flex:1}
+.muted{color:var(--muted);font-size:12.5px}
+.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+
+.f{margin-bottom:12px;position:relative}
+.f label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;background:var(--sur2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;outline:none;transition:.15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.f textarea{min-height:74px;resize:vertical}
+.f .auto{position:absolute;right:9px;top:30px;font-size:10px;font-weight:700;color:var(--green);background:var(--greenL);border:1px solid #bfe8d7;padding:2px 7px;border-radius:99px}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fg .full{grid-column:1/-1}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:11px}
+.filters .f{margin:0}
+.checks{display:flex;gap:15px;flex-wrap:wrap;margin:4px 0 12px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--blue)}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh);max-height:186px;overflow:auto;margin-top:4px}
+.sug button{display:block;width:100%;text-align:left;padding:9px 11px;font-size:13px;border-bottom:1px solid var(--line)}
+.sug button:last-child{border:none}
+.sug button:hover{background:var(--blueL);color:var(--blueD)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;color:#fff;
+background:linear-gradient(140deg,var(--blue),var(--blueD));transition:.15s;border:1px solid transparent}
+.btn:hover{filter:brightness(1.09)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.bg{background:linear-gradient(140deg,#12b981,var(--green))}
+.ba{background:linear-gradient(140deg,#eda23a,var(--amber))}
+.br{background:linear-gradient(140deg,#e8505f,var(--red))}
+.bv{background:linear-gradient(140deg,#9163e8,var(--violet))}
+.bt{background:linear-gradient(140deg,#12a5c0,var(--cyan))}
+.bo{background:#fff;border-color:var(--line);color:var(--tx)}
+.bo:hover{border-color:var(--blue);color:var(--blue);background:var(--blueL);filter:none}
+.bs{padding:7px 11px;font-size:12px;border-radius:9px}
+.bw{width:100%}
+
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--sur3);border:1px solid var(--line);color:#4a5878}
+.tag.g{background:var(--greenL);color:#07704d;border-color:#bfe8d7}
+.tag.a{background:var(--amberL);color:#8a5305;border-color:#f0dcb4}
+.tag.r{background:var(--redL);color:#a51f2c;border-color:#f3c9cd}
+.tag.b{background:var(--blueL);color:var(--blueD);border-color:#c9dbff}
+.tag.v{background:var(--violetL);color:#5b32ad;border-color:#ddd0f8}
+.tag.t{background:var(--cyanL);color:#086477;border-color:#bde5ed}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:700 10px var(--mono);padding:3px 8px;border-radius:99px;border:1px solid;white-space:nowrap}
+.pill.ok{color:#07704d;border-color:#bfe8d7;background:var(--greenL)}
+.pill.no{color:#a51f2c;border-color:#f3c9cd;background:var(--redL)}
+.pill.mid{color:#8a5305;border-color:#f0dcb4;background:var(--amberL)}
+.pill.inf{color:#086477;border-color:#bde5ed;background:var(--cyanL)}
+.pill.non{color:var(--faint);border-color:var(--line);background:var(--sur3)}
+
+.obj{display:flex;flex-direction:column;gap:8px;transition:.18s}
+.obj:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,29,51,.10);border-color:var(--line2)}
+.obj h4{font-size:14.5px}
+.price{font-size:19px;font-weight:800;color:var(--blue);font-family:var(--mono);letter-spacing:-.02em}
+.bar{height:7px;border-radius:99px;background:var(--sur3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.w i{background:linear-gradient(90deg,var(--amber),#f5c451)}
+.bar.d i{background:linear-gradient(90deg,var(--red),#f2707e)}
+.next{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,var(--blueL),var(--violetL));border:1px solid #c9dbff;border-radius:12px;padding:12px 15px;margin-bottom:14px;font-size:13px}
+.next b{color:var(--blueD)}
+.note{background:var(--blueL);border:1px solid #c9dbff;border-radius:10px;padding:11px 13px;font-size:12.5px;color:#1c3f96;line-height:1.6}
+.note.a{background:var(--amberL);border-color:#f0dcb4;color:#8a5305}
+.note.g{background:var(--greenL);border-color:#bfe8d7;color:#07704d}
+.doc{background:var(--sur2);border:1px solid var(--line);border-radius:11px;padding:16px;font-size:13px;line-height:1.75}
+.doc h4{font-size:13.5px;margin-bottom:8px}
+.signs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.sign{border:1.5px dashed var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted);text-align:center}
+.sign.ok{border-style:solid;border-color:#bfe8d7;background:var(--greenL);color:#07704d;font-weight:600}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:9px 11px;background:var(--sur2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid #eef1f8;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--sur2)}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 15px;font-size:12.5px;padding:12px;background:var(--sur2);border:1px solid var(--line);border-radius:10px}
+.kv span{color:var(--muted)}
+.kv b{font-family:var(--mono);font-weight:700}
+.stat{display:flex;flex-direction:column;gap:2px;padding:13px 15px;background:var(--sur2);border:1px solid var(--line);border-radius:11px}
+.stat b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:14px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:9px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{min-width:32px;padding:6px 0;border-radius:7px;font:700 12px var(--mono);color:var(--muted);background:var(--sur2);border:1px solid var(--line);transition:.15s}
+.scale button:hover{border-color:var(--blue);color:var(--blue)}
+.scale button.sel{background:linear-gradient(140deg,var(--blue),var(--blueD));color:#fff;border-color:transparent}
+.q{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;background:var(--sur2)}
+.q p{font-size:12.5px;margin-bottom:7px}
+.grpbar{display:flex;align-items:center;gap:9px;padding:10px 14px;background:linear-gradient(100deg,var(--sur3),var(--sur2));border:1px solid var(--line);border-radius:11px;margin:16px 0 10px}
+.grpbar b{font-size:13.5px}
+.grpbar em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.grpbar .dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+.hud{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:2px solid var(--blue);box-shadow:0 -8px 28px rgba(20,29,51,.12)}
+.hud-p{height:4px;background:var(--sur3)}
+.hud-p i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));transition:width .4s}
+.hud-in{max-width:1260px;margin:0 auto;padding:13px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hud-n{flex:none;text-align:center;padding:7px 13px;border-radius:11px;background:var(--blueL);border:1px solid #c9dbff}
+.hud-n b{display:block;font-size:18px;font-weight:800;color:var(--blueD);line-height:1.1}
+.hud-n span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hud-t{flex:1;min-width:250px}
+.hud-t b{font-size:13.5px;display:block;margin-bottom:3px}
+.hud-t p{font-size:12.5px;color:var(--muted);line-height:1.5}
+.hud-c{flex:none;text-align:right}
+.hud-c .tm{font:800 25px var(--mono);color:var(--blue);line-height:1.1}
+.hud-c span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hud-b{flex:none;display:flex;gap:7px;flex-wrap:wrap}
+
+.modal{position:fixed;inset:0;z-index:120;background:rgba(20,29,51,.46);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.mbox{width:min(560px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:var(--shL);padding:23px}
+.mbox h3{font-size:17px;margin-bottom:7px}
+.mbox .lead{margin-bottom:14px}
+.toasts{position:fixed;left:15px;bottom:15px;z-index:130;display:flex;flex-direction:column;gap:7px;max-width:330px}
+.main.testing~.toasts{bottom:150px}
+.toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;box-shadow:var(--sh);padding:11px 14px;font-size:12.5px;display:flex;gap:9px;align-items:center}
+.toast.g{border-left-color:var(--green)}
+.toast.r{border-left-color:var(--red)}
+.toast.a{border-left-color:var(--amber)}
+.foot{border-top:1px solid var(--line);background:#fff;text-align:center;padding:17px;font-size:12px;color:var(--muted)}
+@media(max-width:960px){.g3{grid-template-columns:repeat(2,1fr)}.signs{grid-template-columns:1fr}}
+@media(max-width:720px){
+.tin{flex-wrap:wrap}.nav{order:3;width:100%}
+.g2,.g3,.fg{grid-template-columns:1fr}
+.main{padding:16px 12px 60px}.main.testing{padding-bottom:250px}
+.head h2{font-size:19px}
+.hud-t{min-width:100%;order:3}.hud-b{width:100%;order:4}.hud-b .btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<section id="s-login" class="login">
+<div class="lcard">
+<div class="lhead"><div class="mark">Ш</div><div><h1>Шеринг-платформа</h1><p>Управление долевыми арендными обязательствами</p></div></div>
+<h2>Вход в систему</h2>
+<p class="lead">Введите учётные данные для доступа к личному кабинету.</p>
+<div id="lerr" class="alert" hidden></div>
+<form id="f-login">
+<div class="f"><label>Логин</label><input name="login" autocomplete="username" required placeholder="Введите логин"></div>
+<div class="f"><label>Пароль</label><input name="password" type="password" autocomplete="current-password" required placeholder="Введите пароль"></div>
+<button class="btn bw" type="submit">Войти</button>
+</form>
+<div class="hint"><b>Учётные записи</b>
+<div class="hrow"><span>Искатель комнаты</span><span><code>smirnova</code> <code>1234</code></span></div>
+<div class="hrow"><span>Инициатор шеринга</span><span><code>khalilov</code> <code>1234</code></span></div>
+<div class="hrow"><span>Администратор</span><span><code>mustafina</code> <code>admin</code></span></div>
+</div>
+</div>
+</section>
+
+<div id="shell" hidden>
+<header class="top"><div class="tin">
+<div class="brand"><div class="mark">Ш</div><b>Шеринг-платформа</b></div>
+<nav class="nav" id="nav"></nav>
+<div class="who"><button class="wi" data-act="go" data-id="profile"><b id="wn"></b><span id="wr"></span></button>
+<button class="btn bs bo" data-act="logout">Выйти</button></div>
+</div></header>
+
+<main class="main" id="main">
+
+<section id="s-objects" hidden>
+<div class="head"><div><h2>Объекты</h2><p>Подбор жилья по бюджету и графику проживания</p></div></div>
+<div class="card">
+<div class="filters">
+<div class="f"><label>Бюджет до, ₽</label><input id="fl-budget" type="number" placeholder="20000"></div>
+<div class="f"><label>График сна / работы</label><select id="fl-schedule"><option value="">Любой</option><option value="day">Дневная работа</option><option value="night">Ночные смены</option><option value="remote">Удалёнка</option></select></div>
+<div class="f"><label>Район</label><select id="fl-district"><option value="">Все районы</option></select></div>
+<div class="f"><label>Сортировка</label><select id="fl-sort"><option value="score">По совместимости</option><option value="price">По цене</option><option value="area">По площади</option></select></div>
+</div>
+<div class="row mt">
+<button class="btn bs bo" data-act="preset" data-id="15000">до 15 000 ₽</button>
+<button class="btn bs bo" data-act="preset" data-id="20000">до 20 000 ₽</button>
+<button class="btn" data-act="find">Найти объекты</button>
+<button class="btn bo" data-act="find-reset">Сбросить</button>
+<span class="sp"></span><span class="tag b" id="flc"></span>
+</div></div>
+<div class="grid g3 mt" id="objects-list"></div>
+</section>
+
+<section id="s-object" hidden>
+<div class="head"><div><h2>Карточка объекта</h2><p>Условия проживания и бытовой регламент</p></div>
+<button class="btn bo" data-act="go" data-id="objects">← К списку</button></div>
+<div id="object-next"></div><div id="object-body"></div>
+</section>
+
+<section id="s-apps" hidden>
+<div class="head"><div><h2>Мои заявки</h2><p>Статус рассмотрения заявок на заселение</p></div></div>
+<div id="apps-next"></div><div class="grid" id="apps-list"></div>
+</section>
+
+<section id="s-contract" hidden>
+<div class="head"><div><h2>Договор и оферта</h2><p>Подписание правил проживания и резервирование депозита</p></div>
+<button class="btn bo" data-act="go" data-id="apps">← К заявкам</button></div>
+<div id="contract-next"></div><div id="contract-body"></div>
+</section>
+
+<section id="s-act" hidden>
+<div class="head"><div><h2>Акт приёмки</h2><p>Фиксация состояния помещения при заселении</p></div>
+<button class="btn bo" data-act="go" data-id="contract">← К договору</button></div>
+<div class="card"><h3>Показания счётчиков</h3>
+<p class="muted" id="act-obj" style="margin-bottom:11px"></p>
+<div class="note g" id="act-auto" style="margin-bottom:13px">Показания подставлены из предыдущего акта. Проверьте и скорректируйте изменившиеся значения.</div>
+<form id="f-act">
+<div class="fg">
+<div class="f"><label>Электричество, кВт·ч</label><input name="electricity" type="number" required><span class="auto">авто</span></div>
+<div class="f"><label>Холодная вода, м³</label><input name="cold" type="number" required><span class="auto">авто</span></div>
+<div class="f"><label>Горячая вода, м³</label><input name="hot" type="number" required><span class="auto">авто</span></div>
+<div class="f"><label>Фотофиксация</label><button type="button" class="btn bo bw" data-act="act-photo">Прикрепить фото</button></div>
+<div class="f full"><label>Замечания к состоянию помещения</label><textarea name="note" placeholder="Состояние удовлетворительное, мебель без повреждений"></textarea></div>
+</div>
+<div class="row"><button class="btn" type="submit">Сохранить акт приёмки</button><span class="muted" id="act-ph">Фото не прикреплены</span></div>
+</form></div>
+</section>
+
+<section id="s-lots" hidden>
+<div class="head"><div><h2>Мои лоты</h2><p>Объекты, размещённые для совместной аренды</p></div>
+<button class="btn" data-act="lot-new">+ Создать лот</button></div>
+<div class="grid g3" id="lots-list"></div>
+</section>
+
+<section id="s-lot-form" hidden>
+<div class="head"><div><h2 id="lf-title">Новый лот</h2><p>Параметры объекта и бытовой регламент</p></div>
+<button class="btn bo" data-act="go" data-id="lots">← К лотам</button></div>
+<div class="card"><form id="f-lot">
+<input type="hidden" name="id">
+<h3>Параметры объекта</h3>
+<div class="fg">
+<div class="f full"><label>Адрес</label><input name="address" id="lot-addr" required autocomplete="off" placeholder="Начните вводить: Менд…"><div class="sug" id="addr-sug" hidden></div></div>
+<div class="f"><label>Район</label><select name="district"><option>Октябрьский район</option><option>Советский район</option><option>Кировский район</option><option>Дёмский район</option><option>Калининский район</option></select></div>
+<div class="f"><label>Комнат в квартире</label><select name="rooms"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+<div class="f"><label>Площадь комнаты, м²</label><input name="area" type="number" required placeholder="14"></div>
+<div class="f"><label>Доля аренды, ₽/мес</label><input name="price" id="lot-price" type="number" required placeholder="18000"></div>
+<div class="f"><label>Депозит, ₽</label><input name="deposit" id="lot-dep" type="number" required><span class="auto">½ аренды</span></div>
+<div class="f"><label>График жильцов</label><select name="schedule"><option value="day">Дневная работа</option><option value="night">Ночные смены</option><option value="remote">Удалёнка</option><option value="any">Любой</option></select></div>
+</div>
+<h3 style="margin-top:16px">Бытовой регламент</h3>
+<div class="note" style="margin-bottom:11px">Все ограничения по умолчанию установлены в режиме «запрещено». Изменяйте только исключения.</div>
+<div class="fg">
+<div class="f"><label>Тишина после</label><select name="quiet"><option>22:00</option><option selected>23:00</option><option>00:00</option></select></div>
+<div class="f"><label>График уборки общих зон</label><select name="cleaning"><option value="weekly">Еженедельно</option><option value="biweekly">Раз в две недели</option><option value="roster">По очереди дежурств</option></select></div>
+<div class="f"><label>Сплит-оплата ЖКХ</label><select name="split"><option value="equal">Поровну между жильцами</option><option value="area">Пропорционально площади</option><option value="meters">По индивидуальным счётчикам</option></select></div>
+</div>
+<div class="checks">
+<label class="check"><input type="checkbox" name="smoking"> Курение разрешено</label>
+<label class="check"><input type="checkbox" name="guests"> Гости с ночёвкой</label>
+<label class="check"><input type="checkbox" name="pets"> Домашние животные</label>
+</div>
+<div class="row"><button class="btn" type="submit">Сохранить лот</button>
+<button class="btn bg" type="submit" name="publish" value="1">Сохранить и опубликовать</button>
+<button class="btn bo" type="button" data-act="go" data-id="lots">Отмена</button></div>
+</form></div>
+</section>
+
+<section id="s-candidates" hidden>
+<div class="head"><div><h2>Кандидаты</h2><p>Отбор соарендаторов по скоринг-баллу совместимости</p></div></div>
+<div class="grid g3" id="cand-list"></div>
+</section>
+
+<section id="s-contracts" hidden>
+<div class="head"><div><h2>Договоры</h2><p>Цифровые договоры соаренды по вашим объектам</p></div></div>
+<div class="grid" id="contracts-list"></div>
+</section>
+
+<section id="s-verify" hidden>
+<div class="head"><div><h2>Верификация</h2><p>Очередь проверки документов пользователей</p></div><span class="tag a" id="vc"></span></div>
+<div class="grid" id="verify-list"></div>
+</section>
+
+<section id="s-disputes" hidden>
+<div class="head"><div><h2>Споры</h2><p>Арбитраж разногласий между соарендаторами</p></div><span class="tag a" id="dc"></span></div>
+<div class="grid" id="disp-list"></div>
+</section>
+
+<section id="s-deposits" hidden>
+<div class="head"><div><h2>Депозиты и блокировки</h2><p>Эскроу-счета, возврат средств и реестр нарушений</p></div></div>
+<div class="card"><h3>Эскроу-счета</h3>
+<div class="tw"><table><thead><tr><th>Счёт</th><th>Пользователь</th><th>Объект</th><th>Сумма</th><th>Статус</th><th>Ограничения</th><th>Действия</th></tr></thead><tbody id="dep-body"></tbody></table></div></div>
+<div class="card"><h3>Чёрный список</h3>
+<div class="tw"><table><thead><tr><th>Пользователь</th><th>Причина</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody id="bl-body"></tbody></table></div>
+<form id="f-block" class="fg mt">
+<div class="f"><label>Пользователь из справочника</label><select name="user" id="bl-user" required></select></div>
+<div class="f"><label>Типовая причина</label><select name="reason" id="bl-reason" required></select></div>
+<div class="full"><button class="btn br" type="submit">Заблокировать пользователя</button></div>
+</form></div>
+</section>
+
+<section id="s-tests" hidden>
+<div class="head"><div><h2>Тестирование интерфейса</h2><p>Последовательное выполнение сценариев с фиксацией времени, ошибок и кликов</p></div></div>
+<div class="card"><h3>Запуск заданий</h3>
+<p class="muted" style="margin-bottom:13px">Каждое задание выполняется в одинаковых условиях: данные возвращаются к исходному состоянию, роль выбирается автоматически. После задания фиксируется оценка SEQ. Для кривой обучаемости сценарий S4 проходится три раза.</p>
+<div class="fg">
+<div class="f"><label>Имя участника</label><select id="t-name"></select></div>
+<div class="f"><label>Произвольное имя</label><input id="t-custom" placeholder="Оставьте пустым для выбора из списка"></div>
+<div class="f"><label>Сценарий для одиночного прохода</label><select id="t-one"></select></div>
+<div class="f"><label>Номер попытки</label><select id="t-rep"><option value="1">Попытка 1</option><option value="2">Попытка 2</option><option value="3">Попытка 3</option></select></div>
+</div>
+<div class="row"><button class="btn" data-act="series-start">▶ Пройти все задания</button>
+<button class="btn bt" data-act="one-start">Пройти один сценарий</button>
+<button class="btn bv" data-act="learn-start">Кривая обучаемости: S4 ×3</button>
+<button class="btn bo" data-act="series-reset">Сбросить данные прототипа</button></div>
+</div>
+<div class="card"><h3>Состав серии</h3>
+<div class="tw"><table><thead><tr><th>№</th><th>Сценарий</th><th>Роль</th><th>Тестовое задание</th><th>GOMS, с</th></tr></thead><tbody id="t-list"></tbody></table></div></div>
+<div class="card"><h3>Записанные прохождения</h3>
+<div class="row" style="margin-bottom:11px">
+<button class="btn bs bo" data-act="exp-log" data-id="csv">Лог CSV</button>
+<button class="btn bs bo" data-act="exp-log" data-id="jsonl">Лог JSONL</button>
+<button class="btn bs bo" data-act="exp-log" data-id="txt">Лог TXT</button>
+<button class="btn bs bv" data-act="load-csv">Загрузить csv</button>
+<span class="sp"></span><span class="tag b" id="t-count"></span>
+<button class="btn bs br" data-act="runs-clear">Очистить результаты</button>
+</div>
+<div class="tw"><table><thead><tr><th>Сценарий</th><th>Участник</th><th>Поп.</th><th>Время, с</th><th>Клики / ложные</th><th>Ошибки</th><th>SEQ</th><th>Результат</th></tr></thead><tbody id="t-runs"></tbody></table></div></div>
+</section>
+
+<section id="s-survey" hidden>
+<div class="head"><div><h2>Анкета участника</h2><p>SEQ после каждого задания, остальные шкалы — один раз в конце прохождения</p></div></div>
+<div class="card"><h3>Участник</h3>
+<div class="fg"><div class="f"><label>Выбор участника</label><select id="sv-name"></select></div>
+<div class="f"><label>Заполненность</label><input id="sv-fill" readonly></div></div>
+<div class="row"><button class="btn bs bv" data-act="load-csv">Загрузить csv</button>
+<button class="btn bs bo" data-act="sv-clear">Очистить анкету участника</button></div></div>
+<div id="sv-body"></div>
+</section>
+
+<section id="s-ux" hidden>
+<div class="head"><div><h2>UX-метрики</h2><p>Четыре группы: эффективность, ошибки и затраты, субъективные шкалы, поведенческие показатели</p></div>
+<div class="row"><button class="btn bs" data-act="exp-ux">Выгрузить UX CSV</button>
+<button class="btn bs bv" data-act="load-csv">Загрузить csv</button></div></div>
+<div class="stats" id="ux-top"></div>
+<div id="ux-body"></div>
+<div class="card"><h3>Кривая обучаемости · сценарий S4</h3><div id="ux-learn"></div></div>
+</section>
+
+<section id="s-stats" hidden>
+<div class="head"><div><h2>Статистическая оценка</h2><p>Критерий Стьюдента и доверительный интервал, α = 0,05, первые попытки</p></div>
+<div class="row"><button class="btn bs bo" data-act="exp-stats">Выгрузить расчёты CSV</button>
+<button class="btn bs bv" data-act="load-csv">Загрузить csv</button></div></div>
+<div class="stats" id="st-top"></div>
+<div class="card"><h3>Среднее время и оценка GOMS</h3><div id="st-chart"></div></div>
+<div class="card"><h3>Сводные результаты</h3>
+<div class="tw"><table><thead><tr><th>Сценарий</th><th>n</th><th>x̄, с</th><th>s, с</th><th>GOMS, с</th><th>t набл</th><th>t кр</th><th>Интервал, с</th><th>H₀</th></tr></thead><tbody id="st-sum"></tbody></table></div></div>
+<div id="st-detail"></div>
+</section>
+
+<section id="s-journal" hidden>
+<div class="head"><div><h2>Журнал действий</h2><p>Аудит операций и хронометраж сценариев</p></div>
+<div class="row"><button class="btn bs bo" data-act="exp-log" data-id="csv">CSV</button>
+<button class="btn bs bo" data-act="exp-log" data-id="jsonl">JSONL</button>
+<button class="btn bs bo" data-act="exp-log" data-id="txt">TXT</button>
+<button class="btn bs bo" data-act="exp-json">JSON</button>
+<button class="btn bs br" data-act="log-clear">Очистить</button></div></div>
+<div class="stats" id="j-top"></div>
+<div class="card"><h3>Последние события</h3>
+<div class="tw"><table><thead><tr><th>Время</th><th>Участник</th><th>Роль</th><th>Действие</th><th>Объект</th><th>Результат</th></tr></thead><tbody id="j-body"></tbody></table></div></div>
+</section>
+
+<section id="s-profile" hidden>
+<div class="head"><div><h2>Профиль</h2><p>Учётная запись и активность</p></div></div>
+<div id="prof-body"></div>
+</section>
+
+</main>
+<footer class="foot">Шеринг-платформа © 2026 · Управление долевыми арендными обязательствами · Уфа</footer>
+</div>
+
+<div id="hud" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var nf=function(n,d){if(d===undefined)d=2;return (n==null||isNaN(n))?"—":Number(n).toFixed(d).replace(".",",");};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var uid=function(p){return p+"_"+Math.random().toString(36).slice(2,7);};
+var money=function(n){return Number(n).toLocaleString("ru-RU");};
+var stamp=function(){return new Date().toISOString();};
+var median=function(a){if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y;});var m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+var mean=function(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;};
+var safe=function(f,fb){try{return f();}catch(e){return fb;}};
+
+var ACCOUNTS=[
+{id:"u_1001",login:"smirnova",password:"1234",name:"Д.И. Смирнова",role:"seeker"},
+{id:"u_1002",login:"khalilov",password:"1234",name:"А.Р. Халилов",role:"initiator"},
+{id:"u_1003",login:"mustafina",password:"admin",name:"К.В. Мустафина",role:"admin"}];
+var ROLES={seeker:"Искатель комнаты",initiator:"Инициатор шеринга",admin:"Администратор"};
+var RESEARCH=[["tests","Тесты"],["survey","Анкета"],["ux","UX-метрики"],["stats","Статистика"],["journal","Журнал"]];
+var MENU={
+seeker:[["objects","Объекты"],["apps","Заявки"],["contract","Договор"],["act","Акт приёмки"]],
+initiator:[["lots","Мои лоты"],["candidates","Кандидаты"],["contracts","Договоры"]],
+admin:[["verify","Верификация"],["disputes","Споры"],["deposits","Депозиты"]]};
+var PROTO_SCREENS=["objects","object","apps","contract","act","lots","lot-form","candidates","contracts","verify","disputes","deposits"];
+var SCREENS={};
+Object.keys(MENU).forEach(function(r){
+SCREENS[r]=MENU[r].map(function(x){return x[0];}).concat(RESEARCH.map(function(x){return x[0];})).concat(["profile"]);
+if(r==="seeker")SCREENS[r].push("object");
+if(r==="initiator")SCREENS[r].push("lot-form");
+});
+var PARENT={object:"objects","lot-form":"lots"};
+
+var GOMS={1:36.28,2:11.70,3:13.80,4:17.10,5:14.40,6:12.70,7:9.00,8:12.10,9:10.10,10:9.00};
+var TASKS=[
+{id:1,role:"initiator",name:"Создание и публикация лота",sig:["create_lot","save_lot","publish_lot"],
+task:"Создайте лот: адрес «ул. Менделеева, 137» (выберите из подсказки), Октябрьский район, 2 комнаты, площадь 14 м², доля аренды 18000 ₽. Депозит подставится автоматически. Тишина после 23:00, уборка еженедельно, ЖКХ поровну, запреты оставьте включёнными. Сохраните и опубликуйте."},
+{id:2,role:"initiator",name:"Одобрение кандидата и договор",sig:["open_candidates","view_scoring","approve_candidate","create_contract","sign_contract"],
+task:"Откройте «Кандидаты», просмотрите скоринг-балл Д.И. Смирновой, одобрите её, сформируйте цифровой договор и подпишите его — не покидая карточку кандидата."},
+{id:3,role:"initiator",name:"Редактирование лота",sig:["edit_lot","save_lot"],
+task:"Откройте на редактирование лот «ул. Менделеева, 137», измените долю аренды на 17500 ₽, график уборки — на «По очереди дежурств» и сохраните изменения."},
+{id:4,role:"seeker",name:"Поиск объекта и подача заявки",sig:["set_search_attrs","find_objects","open_object","submit_application"],
+task:"Найдите объекты с бюджетом до 20 000 ₽ (пресет) и графиком «Ночные смены». Откройте карточку «ул. Шафиева, 22», ознакомьтесь с правилами и подайте заявку на заселение."},
+{id:5,role:"seeker",name:"Оферта и заморозка депозита",sig:["open_offer","sign_offer","freeze_deposit"],
+task:"В разделе «Мои заявки» откройте оферту по одобренной заявке. Подпишите оферту и заморозьте депозит через эскроу-счёт, подтвердив операцию."},
+{id:6,role:"seeker",name:"Акт приёмки при заселении",sig:["open_act","enter_meters","save_act"],
+task:"Откройте акт приёмки по договору с удержанным депозитом. Показания подставлены из предыдущего акта — скорректируйте электричество на 12450, прикрепите фото и сохраните акт."},
+{id:7,role:"admin",name:"Верификация документов",sig:["open_verification","view_documents","approve_verification"],
+task:"Откройте очередь верификации, просмотрите документы А.Р. Халилова и одобрите верификацию."},
+{id:8,role:"admin",name:"Арбитраж спора",sig:["open_disputes","view_materials","decide_dispute"],
+task:"Откройте спор о порче имущества (диван), изучите материалы и зафиксируйте решение об удержании 4500 ₽ из депозита."},
+{id:9,role:"admin",name:"Блокировка плательщика",sig:["open_blacklist","block_user"],
+task:"В разделе «Депозиты» выберите из справочника Т.Н. Волкова, укажите причину «3 просрочки платежа» и заблокируйте пользователя."},
+{id:10,role:"admin",name:"Возврат депозита при выселении",sig:["open_deposits","refund_deposit"],
+task:"Спор по депозиту Д.И. Смирновой урегулирован. Убедитесь по столбцу «Ограничения», что открытых споров и задолженностей нет, и выполните возврат депозита."}];
+
+var PARTICIPANTS=["Даниэль","Радмир","Леонид","Роман","Нурислам","Руслан","Ильяс","Ярослав"];
+var TIMES={1:[42.18,55.63,38.94,61.27,49.85,36.72,52.40,45.09],2:[10.85,15.86,11.42,14.73,12.94,9.87,16.15,11.62],
+3:[13.24,18.97,14.06,16.82,15.31,12.58,19.44,14.62],4:[16.38,24.71,17.92,22.45,19.86,15.27,23.18,18.47],
+5:[13.06,21.83,14.27,19.42,16.95,12.61,21.14,14.72],6:[16.42,23.87,17.95,21.34,null,15.18,22.76,18.63],
+7:[8.64,13.37,9.28,11.53,10.42,7.15,12.86,9.71],8:[12.18,21.64,13.07,17.82,15.39,9.26,18.93,14.11],
+9:[9.87,14.62,10.53,13.28,11.94,9.16,15.07,10.81],10:[8.42,13.16,9.05,11.74,10.28,7.83,12.51,9.41]};
+var REP2=[12.10,17.80,13.40,16.20,14.50,11.60,16.90,13.80];
+var REP3=[9.80,13.20,10.60,12.10,11.20,9.10,12.80,10.40];
+var FAILT={6:{4:68.40}};
+var BASEC={1:22,2:9,3:8,4:12,5:8,6:9,7:6,8:8,9:6,10:6};
+var BASEN={1:8,2:5,3:4,4:5,5:4,6:4,7:3,8:4,9:3,10:3};
+var MISSM=[{1:1,4:1,8:1,6:1,9:1},{1:2,4:1,2:1,5:1,1:1,7:1},{4:1,1:1,6:1},
+{1:3,4:2,6:2,3:1,8:1,2:1,5:1},{1:2,4:1,5:1,6:1,2:1,9:1,3:1},{1:1,4:1,6:1,3:1,10:1,7:1},
+{1:2,4:2,2:1,8:1,5:1,6:1,9:1},{1:1,4:1,2:1,10:1}];
+var BACKM=[6,8,3,12,9,7,10,5];
+var ERRM=[{4:["zero"]},{1:["other"],4:["wrong"]},{},{1:["form","form"],3:["form"],4:["zero"],6:["form"]},
+{1:["form"],4:["wrong"],5:["block"]},{6:["form"]},{},{}];
+var SEARCH1=[2,2,1,2,2,1,1,1],ZERO1=[1,0,0,1,0,0,0,0];
+var SEQM={1:[5,4,6,3,4,5,4,5],2:[6,6,6,5,5,6,5,6],3:[6,5,7,5,5,6,6,6],4:[5,5,6,4,5,6,5,6],
+5:[6,6,6,5,4,6,5,6],6:[6,5,7,5,5,6,5,6],7:[6,6,7,5,6,6,6,7],8:[5,5,6,4,5,6,5,6],
+9:[6,6,7,5,6,6,6,6],10:[6,6,7,5,6,7,6,7]};
+var SUS_RAW=[[4,2,4,2,4,2,4,2,4,2],[5,2,5,1,4,2,5,2,4,2],[4,2,4,2,5,1,4,2,5,1],[3,3,3,3,3,3,3,3,3,3],
+[4,2,4,3,4,2,4,3,4,2],[5,1,5,2,4,2,4,2,4,2],[4,2,4,2,4,3,4,2,4,3],[5,2,4,2,5,2,5,2,4,2]];
+var UMUX_RAW=[[6,6],[6,7],[7,6],[4,5],[5,6],[6,6],[5,5],[6,7]];
+var NPS_RAW=[9,10,9,6,8,9,7,9],CSAT_RAW=[4,5,5,3,4,5,4,5],CES_RAW=[2,1,2,4,2,2,3,2];
+var LIK_RAW=[[4,4,4,5],[5,4,5,5],[4,5,4,5],[3,3,3,4],[4,3,4,4],[5,4,4,5],[4,4,3,4],[5,4,5,4]];
+var D1_RAW=[true,true,true,false,true,true,false,true];
+var D7_RAW=[true,true,true,false,true,null,null,true];
+var FEAT_RAW=[
+{filter:true,scoring:true,escrow:true,act:true,arbitr:false},
+{filter:true,scoring:true,escrow:true,act:true,arbitr:true},
+{filter:true,scoring:false,escrow:true,act:true,arbitr:false},
+{filter:true,scoring:true,escrow:true,act:true,arbitr:true},
+{filter:true,scoring:true,escrow:false,act:false,arbitr:false},
+{filter:true,scoring:false,escrow:true,act:true,arbitr:false},
+{filter:true,scoring:true,escrow:true,act:true,arbitr:true},
+{filter:true,scoring:false,escrow:true,act:true,arbitr:false}];
+
+var SUS_ITEMS=["Я думаю, что хотел бы использовать эту систему часто.","Я считаю систему излишне сложной.",
+"Я считаю систему простой в использовании.","Я думаю, что мне понадобилась бы помощь технического специалиста.",
+"Я считаю, что функции системы хорошо интегрированы.","Я думаю, что в системе слишком много непоследовательного.",
+"Я предполагаю, что большинство людей научатся работать с ней быстро.","Я считаю систему неудобной и громоздкой.",
+"Я чувствовал себя уверенно, используя систему.","Мне нужно было многому научиться перед началом работы."];
+var UMUX_ITEMS=["Возможности этой системы соответствуют моим требованиям.","Эта система проста в использовании."];
+var LIK_ITEMS=["Правила проживания в карточке понятны без пояснений.","Мне понятно, что произойдёт с депозитом после заморозки.",
+"На каждом шаге понятно, что делать дальше.","Я доверяю механизму эскроу-счёта."];
+var FEATS=[["filter","Фильтр по графику"],["scoring","Просмотр скоринга"],["escrow","Заморозка депозита"],["act","Акт приёмки"],["arbitr","Арбитраж спора"]];
+var ERRT={zero:"Поиск без результатов",wrong:"Открыт не тот объект",form:"Форма не заполнена",block:"Заблокированное действие",other:"Иное отклонение"};
+var OUTC={success:"успех",partial:"частично",fail:"неуспех",abandoned:"бросил"};
+var TCRIT={1:12.706,2:4.303,3:3.182,4:2.776,5:2.571,6:2.447,7:2.365,8:2.306,9:2.262,10:2.228,11:2.201,12:2.179,13:2.160,14:2.145,15:2.131,16:2.120,17:2.110,18:2.101,19:2.093,20:2.086};
+function tCrit(k){return TCRIT[k]||(k<=40?2.021:k<=60?2.000:k<=120?1.980:1.960);}
+var STREETS=["ул. Менделеева, 137","ул. Менделеева, 24","ул. Шафиева, 22","пр. Октября, 46","ул. Цюрупы, 91","ул. Правды, 14","ул. Первомайская, 54","ул. Гагарина, 7"];
+var REASONS=["3 просрочки платежа","Порча имущества","Нарушение режима тишины","Задолженность по ЖКХ"];
+var SCHED={day:"Дневная работа",night:"Ночные смены",remote:"Удалёнка",any:"Любой"};
+var CLEAN={weekly:"Еженедельно",biweekly:"Раз в две недели",roster:"По очереди дежурств"};
+var SPLIT={equal:"Поровну",area:"По площади",meters:"По счётчикам"};
+var KEY="sharing_lr6_lr8";
+
+function seed(){return{
+objects:[
+{id:"obj_001",address:"ул. Менделеева, 137",district:"Октябрьский район",rooms:2,area:14,price:18000,deposit:9000,schedule:"day",quiet:"23:00",smoking:false,guests:false,pets:false,cleaning:"weekly",split:"equal",score:87,status:"published",owner:"А.Р. Халилов"},
+{id:"obj_002",address:"пр. Октября, 46",district:"Советский район",rooms:3,area:12,price:15500,deposit:7500,schedule:"night",quiet:"22:00",smoking:true,guests:false,pets:false,cleaning:"roster",split:"equal",score:88,status:"published",owner:"Л.Р. Хисматуллина"},
+{id:"obj_003",address:"ул. Цюрупы, 91",district:"Кировский район",rooms:2,area:16,price:20000,deposit:10000,schedule:"day",quiet:"23:00",smoking:false,guests:false,pets:false,cleaning:"weekly",split:"area",score:78,status:"published",owner:"А.Р. Халилов"},
+{id:"obj_004",address:"ул. Шафиева, 22",district:"Октябрьский район",rooms:3,area:18,price:16000,deposit:8000,schedule:"night",quiet:"23:00",smoking:false,guests:false,pets:false,cleaning:"roster",split:"equal",score:92,status:"published",owner:"А.Р. Халилов"},
+{id:"obj_005",address:"ул. Правды, 14",district:"Дёмский район",rooms:1,area:10,price:12000,deposit:6000,schedule:"any",quiet:"23:00",smoking:false,guests:true,pets:true,cleaning:"biweekly",split:"equal",score:65,status:"published",owner:"Т.Н. Волков"}],
+candidates:[
+{id:"cand_001",name:"Д.И. Смирнова",score:92,budget:18000,schedule:"night",objectId:"obj_004",status:"new",notified:false},
+{id:"cand_002",name:"А.В. Гареев",score:74,budget:15000,schedule:"day",objectId:"obj_004",status:"new",notified:false},
+{id:"cand_003",name:"Л.Р. Хисматуллина",score:88,budget:20000,schedule:"remote",objectId:"obj_003",status:"new",notified:false}],
+applications:[{id:"app_001",objectId:"obj_001",seeker:"Д.И. Смирнова",status:"approved"},
+{id:"app_002",objectId:"obj_003",seeker:"Д.И. Смирнова",status:"approved"}],
+contracts:[{id:"con_001",objectId:"obj_001",applicationId:"app_001",offerSigned:false,ownerSigned:false,depositHeld:false},
+{id:"con_002",objectId:"obj_003",applicationId:"app_002",offerSigned:true,ownerSigned:true,depositHeld:true}],
+acts:[],prevMeters:{electricity:"12310",cold:"118",hot:"82"},
+verifications:[
+{id:"ver_001",name:"А.Р. Халилов",passport:"80 12 № 456789",issued:"ОВД Октябрьского р-на г. Уфы",date:"2026-11-08",status:"pending"},
+{id:"ver_002",name:"Д.И. Смирнова",passport:"80 14 № 123456",issued:"ОВД Советского р-на г. Уфы",date:"2026-11-09",status:"pending"},
+{id:"ver_003",name:"Т.Н. Волков",passport:"80 09 № 778211",issued:"ОВД Дёмского р-на г. Уфы",date:"2026-11-10",status:"pending"}],
+disputes:[
+{id:"disp_001",objectId:"obj_001",parties:"А.Р. Халилов ↔ Д.И. Смирнова",subject:"Порча имущества (диван)",claim:4500,depositId:"dep_001",status:"open",decision:null,held:0},
+{id:"disp_002",objectId:"obj_003",parties:"А.Р. Халилов ↔ А.В. Гареев",subject:"Нарушение режима тишины",claim:0,depositId:null,status:"open",decision:null,held:0}],
+deposits:[
+{id:"dep_001",user:"Д.И. Смирнова",objectId:"obj_001",amount:9000,status:"held",debt:0},
+{id:"dep_002",user:"А.В. Гареев",objectId:"obj_003",amount:10000,status:"held",debt:0},
+{id:"dep_003",user:"Л.Р. Хисматуллина",objectId:"obj_002",amount:7500,status:"released",debt:0}],
+blacklist:[],directory:["Т.Н. Волков","А.В. Гареев","Л.Р. Хисматуллина","Д.И. Смирнова","А.Р. Халилов"]};}
+
+function blankSurvey(){return{sus:null,umux:null,nps:null,csat:null,ces:null,lik:null,d1:null,d7:null,features:{}};}
+
+function loadedData(){
+var runs=[],surveys={};
+PARTICIPANTS.forEach(function(p,i){
+var sv=blankSurvey();
+sv.sus=SUS_RAW[i].slice();sv.umux=UMUX_RAW[i].slice();sv.nps=NPS_RAW[i];sv.csat=CSAT_RAW[i];sv.ces=CES_RAW[i];
+sv.lik=LIK_RAW[i].slice();sv.d1=D1_RAW[i];sv.d7=D7_RAW[i];sv.features=JSON.parse(JSON.stringify(FEAT_RAW[i]));
+surveys[p]=sv;
+var backLeft=BACKM[i],k=0;
+TASKS.forEach(function(t){
+var v=TIMES[t.id][i],fail=(v===null);
+var secs=fail?(FAILT[t.id]||{})[i]:v;
+var errs=((ERRM[i]||{})[t.id]||[]).slice();
+var se=(t.id===4)?SEARCH1[i]:0,ze=(t.id===4)?ZERO1[i]:0;
+var okc=se?Math.max(0,se-ze-(i===3?1:0)):0;
+var miss=(MISSM[i]||{})[t.id]||0;
+var clicks=BASEC[t.id]+(i%3);
+var r={scenario:t.id,participant:p,rep:1,ms:Math.round(secs*1000),ok:!fail,
+outcome:fail?"abandoned":"success",clicks:clicks,ctl:clicks-miss,miss:miss,
+nav:BASEN[t.id],back:0,errors:errs,assist:(t.id===1&&i===3),
+searches:se,zero:ze,searchOk:okc,seq:SEQM[t.id][i],src:"csv"};
+runs.push(r);});
+[2,3].forEach(function(rep){
+var secs=(rep===2?REP2:REP3)[i];
+var miss=rep===2?(i===3?2:(i===1?1:0)):0;
+var clicks=10+(i%3)-(rep===3?2:0);
+runs.push({scenario:4,participant:p,rep:rep,ms:Math.round(secs*1000),ok:true,outcome:"success",
+clicks:clicks,ctl:clicks-miss,miss:miss,nav:4,back:0,errors:(rep===2&&i===1)?["wrong"]:[],
+assist:false,searches:1,zero:0,searchOk:1,seq:rep===2?6:7,src:"csv"});});
+var all=runs.filter(function(r){return r.participant===p;});
+while(backLeft>0&&k<400){var r=all[k%all.length];if(r.nav>r.back){r.back++;backLeft--;}k++;}
+});
+return{runs:runs,surveys:surveys};
+}
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+var S=load()||{session:null,sessionId:null,screen:null,objectId:null,contractId:null,editLot:null,photos:0,
+filters:{},data:seed(),log:[],runs:[],surveys:{},series:null,svName:null,loaded:false};
+if(!S.surveys)S.surveys={};
+if(!S.runs)S.runs=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function me(){return ACCOUNTS.filter(function(a){return a.id===S.session;})[0]||null;}
+function obj(id){return S.data.objects.filter(function(o){return o.id===id;})[0];}
+function con(id){return S.data.contracts.filter(function(c){return c.id===id;})[0];}
+function app(id){return S.data.applications.filter(function(a){return a.id===id;})[0];}
+function title(o){return o?(o.rooms+"-комн. квартира, "+o.district):"—";}
+function task(id){return TASKS.filter(function(t){return t.id===id;})[0];}
+function surv(p){if(!S.surveys[p])S.surveys[p]=blankSurvey();return S.surveys[p];}
+function names(){var n=PARTICIPANTS.slice();S.runs.forEach(function(r){if(n.indexOf(r.participant)<0)n.push(r.participant);});
+Object.keys(S.surveys).forEach(function(k){if(n.indexOf(k)<0)n.push(k);});return n;}
+function myContracts(){var u=me();if(!u)return[];
+return u.role==="seeker"?S.data.contracts.filter(function(c){var a=app(c.applicationId);return a&&a.seeker===u.name;})
+:S.data.contracts.filter(function(c){var o=obj(c.objectId);return o&&o.owner===u.name;});}
+
+function toast(t,k){var e=document.createElement("div");e.className="toast "+(k||"");
+e.innerHTML="<span>"+(k==="g"?"✓":k==="r"?"✕":k==="a"?"!":"•")+"</span><span>"+esc(t)+"</span>";
+$("#toasts").appendChild(e);setTimeout(function(){e.style.transition="opacity .3s";e.style.opacity="0";setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},320);},3200);}
+function openModal(h){var m=$("#modal");m.innerHTML='<div class="mbox">'+h+'</div>';m.hidden=false;}
+function closeModal(){var m=$("#modal");m.hidden=true;m.innerHTML="";}
+function download(n,t,mime){var b=new Blob(["\uFEFF"+t],{type:(mime||"text/plain")+";charset=utf-8"});
+var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(a.href);},1500);}
+
+function logEvent(action,otype,oid,outcome,changes){var u=me();
+S.log.push({timestamp:stamp(),actor_id:u?u.id:"guest",actor_role:u?u.role:"guest",action:action,
+object_type:otype,object_id:oid,outcome:outcome||"success",changes:changes||{},
+context:{correlation_id:S.sessionId||"auth",participant:S.series?S.series.name:null,task:S.series?S.series.taskId:null}});
+save();if(S.series)checkTask(action);}
+
+var visited=[];
+function go(screen){var u=me();if(!u)return;
+if(SCREENS[u.role].indexOf(screen)<0)screen=MENU[u.role][0][0];
+if(S.series&&S.series.taskId!==null&&PROTO_SCREENS.indexOf(screen)>=0){
+S.series.nav++;if(visited.indexOf(screen)>=0)S.series.back++;else visited.push(screen);}
+S.screen=screen;
+$$("main > section").forEach(function(s){s.hidden=true;});
+var sec=$("#s-"+screen);if(sec)sec.hidden=false;
+var act=PARENT[screen]||screen;
+$("#nav").innerHTML=MENU[u.role].map(function(x){return '<button data-act="go" data-id="'+x[0]+'"'+(x[0]===act?' class="on"':'')+'>'+x[1]+'</button>';}).join("")+
+'<span class="sep"></span>'+RESEARCH.map(function(x){return '<button data-act="go" data-id="'+x[0]+'"'+(x[0]===act?' class="on"':'')+'>'+x[1]+'</button>';}).join("");
+if(S.series&&S.series.taskId!==null){
+if(screen==="candidates")logEvent("open_candidates","screen","candidates");
+if(screen==="verify")logEvent("open_verification","screen","verify");
+if(screen==="disputes")logEvent("open_disputes","screen","disputes");
+if(screen==="deposits"){logEvent("open_deposits","screen","deposits");logEvent("open_blacklist","screen","blacklist");}
+if(screen==="contract")logEvent("open_offer","contract",S.contractId||"current");
+if(screen==="act")logEvent("open_act","act",S.contractId||"new");
+if(screen==="object")logEvent("open_object","object",S.objectId||"unknown");
+if(screen==="lot-form")logEvent(S.editLot?"edit_lot":"create_lot","lot",S.editLot||"new");
+}
+var R={objects:rObjects,object:rObject,apps:rApps,contract:rContract,act:rAct,lots:rLots,"lot-form":rLotForm,
+candidates:rCand,contracts:rContracts,verify:rVerify,disputes:rDisp,deposits:rDep,
+tests:rTests,survey:rSurvey,ux:rUX,stats:rStats,journal:rJournal,profile:rProfile}[screen];
+if(R)safe(R,null);
+save();window.scrollTo({top:0,behavior:"smooth"});}
+
+function stag(s){var m={published:["g","Опубликован"],draft:["a","Черновик"],pending:["a","На рассмотрении"],
+approved:["g","Одобрена"],rejected:["r","Отклонена"],new:["b","Новый"],open:["a","Открыт"],resolved:["g","Решён"],
+held:["b","Удержан"],released:["g","Возвращён"],withheld:["r","Удержан по спору"]};
+var v=m[s]||["",s];return '<span class="tag '+v[0]+'">'+v[1]+'</span>';}
+function rules(o){return '<div class="tags"><span class="tag">Тишина '+o.quiet+'</span>'+
+'<span class="tag '+(o.smoking?"a":"g")+'">'+(o.smoking?"Курение: балкон":"Без курения")+'</span>'+
+'<span class="tag '+(o.guests?"a":"g")+'">'+(o.guests?"Гости разрешены":"Без гостей")+'</span>'+
+'<span class="tag '+(o.pets?"a":"g")+'">'+(o.pets?"Животные можно":"Без животных")+'</span>'+
+'<span class="tag t">'+SCHED[o.schedule]+'</span></div>';}
+function bcls(v){return v>=85?"":v>=70?"w":"d";}
+function err(t){if(S.series&&S.series.taskId!==null){S.series.errors.push(t);hud();}}
+function feat(k){if(S.series&&S.series.name){surv(S.series.name).features[k]=true;save();}}
+
+function rObjects(){var sel=$("#fl-district");
+if(sel.options.length<=1){var ds=[];S.data.objects.forEach(function(o){if(ds.indexOf(o.district)<0)ds.push(o.district);});
+ds.forEach(function(d){sel.add(new Option(d,d));});}
+$("#fl-budget").value=S.filters.budget||"";$("#fl-schedule").value=S.filters.schedule||"";
+sel.value=S.filters.district||"";$("#fl-sort").value=S.filters.sort||"score";
+var L=S.data.objects.filter(function(o){return o.status==="published";});
+if(S.filters.budget)L=L.filter(function(o){return o.price<=+S.filters.budget;});
+if(S.filters.schedule)L=L.filter(function(o){return o.schedule===S.filters.schedule||o.schedule==="any";});
+if(S.filters.district)L=L.filter(function(o){return o.district===S.filters.district;});
+var s=S.filters.sort||"score";
+L.sort(function(a,b){return s==="price"?a.price-b.price:s==="area"?b.area-a.area:b.score-a.score;});
+$("#flc").textContent="Найдено: "+L.length;
+$("#objects-list").innerHTML=L.map(function(o){
+return '<div class="card obj"><div class="row" style="justify-content:space-between"><span class="tag v">'+esc(o.district)+'</span>'+stag(o.status)+'</div>'+
+'<h4>'+esc(title(o))+'</h4><div class="muted">'+esc(o.address)+' · комната '+o.area+' м²</div>'+
+'<div class="price">'+money(o.price)+' ₽ <span style="font-size:12px;color:var(--muted);font-weight:600">/ мес. (доля)</span></div>'+
+'<div class="muted">Совместимость <b style="color:var(--green)">'+o.score+'%</b> · депозит '+money(o.deposit)+' ₽</div>'+
+'<div class="bar '+bcls(o.score)+'"><i style="width:'+o.score+'%"></i></div>'+rules(o)+
+'<div class="row" style="margin-top:auto"><button class="btn bs" data-act="open-object" data-id="'+o.id+'">Открыть карточку</button></div></div>';}).join("")
+||'<div class="card empty" style="grid-column:1/-1">По заданным параметрам объектов не найдено.<div class="row mt" style="justify-content:center"><button class="btn bo" data-act="find-reset">Сбросить фильтры</button></div></div>';}
+
+function rObject(){var o=obj(S.objectId);if(!o){go("objects");return;}
+var u=me();
+var mine=S.data.applications.filter(function(a){return a.objectId===o.id&&a.seeker===u.name;})[0];
+var ap=!!mine&&mine.status!=="rejected";
+$("#object-next").innerHTML=ap?'<div class="next"><b>Следующий шаг:</b> '+(mine.status==="approved"?"заявка одобрена — откройте оферту и подпишите её":"заявка подана, ожидается решение инициатора")+'<span class="sp"></span><button class="btn bs" data-act="go" data-id="apps">Перейти к заявкам</button></div>':"";
+$("#object-body").innerHTML='<div class="grid g2"><div class="card">'+
+'<div class="row" style="justify-content:space-between"><span class="tag v">'+esc(o.district)+'</span>'+stag(o.status)+'</div>'+
+'<h3 style="margin-top:11px">'+esc(title(o))+'</h3><p class="muted">'+esc(o.address)+' · комната '+o.area+' м² · инициатор: '+esc(o.owner)+'</p>'+
+'<div class="price" style="font-size:25px;margin:11px 0">'+money(o.price)+' ₽ / мес.</div>'+
+'<p class="muted">Депозит: <b>'+money(o.deposit)+' ₽</b> — резервируется на эскроу-счёте платформы</p>'+
+'<p class="muted" style="margin-top:9px">Скоринг-совместимость: <b style="color:var(--green)">'+o.score+'%</b></p>'+
+'<div class="bar '+bcls(o.score)+'" style="margin-top:6px"><i style="width:'+o.score+'%"></i></div>'+
+'<div class="row mt"><button class="btn" data-act="apply" data-id="'+o.id+'"'+(ap?" disabled":"")+'>'+(ap?"Заявка уже подана":"Подать заявку на заселение")+'</button></div></div>'+
+'<div class="card"><h3>Бытовой регламент</h3>'+rules(o)+
+'<div class="doc mt"><p><b>Режим тишины:</b> после '+o.quiet+'</p><p><b>Курение:</b> '+(o.smoking?"только на балконе":"запрещено")+'</p>'+
+'<p><b>Гости с ночёвкой:</b> '+(o.guests?"по согласованию":"не допускаются")+'</p>'+
+'<p><b>Домашние животные:</b> '+(o.pets?"допускаются":"не допускаются")+'</p>'+
+'<p><b>Уборка общих зон:</b> '+CLEAN[o.cleaning]+'</p><p><b>Сплит-оплата ЖКХ:</b> '+SPLIT[o.split]+'</p></div>'+
+'<div class="note mt">Подавая заявку, вы соглашаетесь на бытовой скоринг. Результат доступен инициатору до одобрения.</div></div></div>';}
+
+function rApps(){var u=me(),L=S.data.applications.filter(function(a){return a.seeker===u.name;});
+var ready=L.filter(function(a){return a.status==="approved";})[0];
+var rc=ready?S.data.contracts.filter(function(c){return c.applicationId===ready.id;})[0]:null;
+$("#apps-next").innerHTML=rc&&!rc.offerSigned?'<div class="next"><b>Следующий шаг:</b> подписать оферту по одобренной заявке<span class="sp"></span><button class="btn bs" data-act="open-offer" data-id="'+rc.id+'">Открыть оферту</button></div>'
+:rc&&rc.offerSigned&&!rc.depositHeld?'<div class="next"><b>Следующий шаг:</b> заморозить депозит через эскроу-счёт<span class="sp"></span><button class="btn bs bg" data-act="open-offer" data-id="'+rc.id+'">К договору</button></div>'
+:rc&&rc.depositHeld?'<div class="next"><b>Следующий шаг:</b> зафиксировать показания счётчиков в акте приёмки<span class="sp"></span><button class="btn bs bt" data-act="open-act" data-id="'+rc.id+'">Открыть акт</button></div>':"";
+$("#apps-list").innerHTML=L.map(function(a){var o=obj(a.objectId),c=S.data.contracts.filter(function(x){return x.applicationId===a.id;})[0];
+return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(title(o))+'</h3>'+stag(a.status)+'</div>'+
+'<p class="muted">'+esc(o?o.address:"")+' · '+money(o?o.price:0)+' ₽/мес · депозит '+money(o?o.deposit:0)+' ₽</p>'+
+'<div class="row mt">'+(a.status==="approved"&&c?'<button class="btn" data-act="open-offer" data-id="'+c.id+'">Открыть оферту и договор</button>':'<span class="tag a">Ожидает решения инициатора</span>')+
+'<button class="btn bo" data-act="open-object" data-id="'+a.objectId+'">Карточка объекта</button></div></div>';}).join("")
+||'<div class="card empty">Заявок пока нет.<div class="row mt" style="justify-content:center"><button class="btn" data-act="go" data-id="objects">Перейти к объектам</button></div></div>';}
+
+function rContract(){var mine=myContracts(),c=con(S.contractId);
+if(!c||mine.indexOf(c)<0)c=mine.filter(function(x){return !x.depositHeld;})[0]||mine[0]||null;
+if(!c){$("#contract-next").innerHTML="";$("#contract-body").innerHTML='<div class="card empty">Договор ещё не сформирован.<div class="row mt" style="justify-content:center"><button class="btn" data-act="go" data-id="apps">К моим заявкам</button></div></div>';return;}
+S.contractId=c.id;var o=obj(c.objectId),a=S.data.acts.filter(function(x){return x.contractId===c.id;})[0];
+var done=c.offerSigned&&c.ownerSigned&&c.depositHeld;
+$("#contract-next").innerHTML=!c.offerSigned?'<div class="next"><b>Следующий шаг:</b> подписать оферту о правилах проживания</div>'
+:!c.depositHeld?'<div class="next"><b>Следующий шаг:</b> заморозить депозит '+money(o.deposit)+' ₽ через эскроу-счёт</div>'
+:'<div class="next"><b>Следующий шаг:</b> оформить акт приёмки при заселении<span class="sp"></span><button class="btn bs bt" data-act="open-act" data-id="'+c.id+'">Открыть акт</button></div>';
+$("#contract-body").innerHTML='<div class="grid g2"><div class="card"><h3>Цифровой договор соаренды</h3><div class="doc">'+
+'<h4>ДОГОВОР № '+c.id.toUpperCase()+'</h4><p><b>Объект:</b> '+esc(title(o))+', '+esc(o.address)+'</p>'+
+'<p><b>Инициатор:</b> '+esc(o.owner)+' · <b>Соарендатор:</b> '+esc(me().name)+'</p>'+
+'<p><b>Доля аренды:</b> '+money(o.price)+' ₽/мес · <b>Депозит:</b> '+money(o.deposit)+' ₽</p>'+
+'<p><b>Регламент:</b> тишина после '+o.quiet+'; '+(o.smoking?"курение на балконе":"без курения")+'; '+(o.pets?"животные допускаются":"без животных")+'.</p>'+
+'<p><b>Уборка:</b> '+CLEAN[o.cleaning]+' · <b>ЖКХ:</b> '+SPLIT[o.split]+'</p>'+
+'<p>Депозит резервируется на эскроу-счёте и возвращается после акта выселения либо удерживается по решению арбитража.</p>'+
+'<div class="signs"><div class="sign '+(c.offerSigned?"ok":"")+'">'+(c.offerSigned?"✓ Оферта подписана":"Оферта не подписана")+'</div>'+
+'<div class="sign '+(c.ownerSigned?"ok":"")+'">'+(c.ownerSigned?"✓ Подпись инициатора":"Ожидает инициатора")+'</div>'+
+'<div class="sign '+(c.depositHeld?"ok":"")+'">'+(c.depositHeld?"✓ Депозит удержан":"Депозит не зарезервирован")+'</div></div></div>'+
+(done?'<div class="note g mt">Договор заключён. Депозит удержан на эскроу-счёте.</div>':'')+'</div>'+
+'<div class="card"><h3>Действия по договору</h3><div class="grid">'+
+'<button class="btn bw" data-act="sign-offer" data-id="'+c.id+'"'+(c.offerSigned?" disabled":"")+'>'+(c.offerSigned?"✓ Оферта подписана":"Подписать оферту о правилах проживания")+'</button>'+
+'<button class="btn bg bw" data-act="freeze" data-id="'+c.id+'"'+((!c.offerSigned||c.depositHeld)?" disabled":"")+'>'+(c.depositHeld?"✓ Депозит удержан":"Заморозить депозит через эскроу-счёт")+'</button>'+
+'<button class="btn bo bw" data-act="open-act" data-id="'+c.id+'"'+(c.depositHeld?"":" disabled")+'>'+(a?"Акт приёмки сохранён — открыть":"Перейти к акту приёмки")+'</button></div>'+
+'<div class="note a mt">Заморозка депозита доступна после подписания оферты. Возврат или удержание выполняет администратор по итогам арбитража.</div></div></div>';}
+
+function rAct(){var mine=myContracts().filter(function(c){return c.depositHeld;}),c=con(S.contractId);
+if(!c||mine.indexOf(c)<0)c=mine[0]||null;
+var f=$("#f-act");
+if(!c){$("#act-obj").textContent="Нет договора с удержанным депозитом. Сначала подпишите оферту и заморозьте депозит.";$("#act-auto").hidden=true;f.hidden=true;return;}
+f.hidden=false;$("#act-auto").hidden=false;S.contractId=c.id;
+var o=obj(c.objectId),a=S.data.acts.filter(function(x){return x.contractId===c.id;})[0],p=a||S.data.prevMeters;
+$("#act-obj").textContent=title(o)+", "+o.address+" · договор "+c.id.toUpperCase();
+f.electricity.value=p.electricity;f.cold.value=p.cold;f.hot.value=p.hot;f.note.value=a?a.note:"";
+S.photos=a?a.photos:0;$("#act-ph").textContent=S.photos?("Прикреплено фото: "+S.photos):"Фото не прикреплены";}
+
+function rLots(){var L=S.data.objects.filter(function(o){return o.owner===me().name;});
+$("#lots-list").innerHTML=L.map(function(o){
+return '<div class="card obj"><div class="row" style="justify-content:space-between"><span class="tag v">'+esc(o.district)+'</span>'+stag(o.status)+'</div>'+
+'<h4>'+esc(title(o))+'</h4><div class="muted">'+esc(o.address)+' · комната '+o.area+' м²</div>'+
+'<div class="price">'+money(o.price)+' ₽ / мес.</div><div class="muted">Уборка: '+CLEAN[o.cleaning]+' · ЖКХ: '+SPLIT[o.split]+'</div>'+rules(o)+
+'<div class="row" style="margin-top:auto"><button class="btn bs bo" data-act="lot-edit" data-id="'+o.id+'">Изменить</button>'+
+(o.status==="draft"?'<button class="btn bs bg" data-act="lot-publish" data-id="'+o.id+'">Опубликовать</button>':'')+
+'<button class="btn bs br" data-act="lot-del" data-id="'+o.id+'">Удалить</button></div></div>';}).join("")
+||'<div class="card empty" style="grid-column:1/-1">Лотов пока нет.<div class="row mt" style="justify-content:center"><button class="btn" data-act="lot-new">Создать первый лот</button></div></div>';}
+
+function rLotForm(){var f=$("#f-lot"),o=S.editLot?obj(S.editLot):null;
+$("#lf-title").textContent=o?"Редактирование лота":"Новый лот";
+f.id.value=o?o.id:"";f.address.value=o?o.address:"";f.district.value=o?o.district:"Октябрьский район";
+f.rooms.value=o?o.rooms:"2";f.area.value=o?o.area:"";f.price.value=o?o.price:"";f.deposit.value=o?o.deposit:"";
+f.schedule.value=o?o.schedule:"day";f.quiet.value=o?o.quiet:"23:00";f.cleaning.value=o?o.cleaning:"weekly";f.split.value=o?o.split:"equal";
+f.smoking.checked=o?o.smoking:false;f.guests.checked=o?o.guests:false;f.pets.checked=o?o.pets:false;
+$("#addr-sug").hidden=true;}
+
+function rCand(){$("#cand-list").innerHTML=S.data.candidates.map(function(c){var o=obj(c.objectId);
+var cc=c.applicationId?S.data.contracts.filter(function(x){return x.applicationId===c.applicationId;})[0]:null;
+var act='<button class="btn bs bo" data-act="scoring" data-id="'+c.id+'">Просмотреть скоринг</button>';
+if(c.status==="new")act+='<button class="btn bs bg" data-act="cand-ok" data-id="'+c.id+'">Одобрить</button><button class="btn bs br" data-act="cand-no" data-id="'+c.id+'">Отклонить</button>';
+else if(c.status==="approved"&&!cc)act+='<button class="btn bs" data-act="mk-contract" data-id="'+c.id+'">Сформировать договор</button>';
+else if(cc&&!cc.ownerSigned)act+='<button class="btn bs bv" data-act="sign-contract" data-id="'+cc.id+'">Подписать договор</button>';
+else if(cc)act+='<span class="tag g">Договор подписан</span>';
+return '<div class="card obj"><div class="row" style="justify-content:space-between"><h4>'+esc(c.name)+'</h4>'+stag(c.status)+'</div>'+
+'<div class="muted">'+esc(title(o))+' · '+esc(o?o.address:"")+'</div>'+
+'<div class="muted">Бюджет '+money(c.budget)+' ₽ · '+SCHED[c.schedule]+'</div>'+
+'<div class="muted">Скоринг-балл: <b style="color:'+(c.score>=85?"var(--green)":c.score>=70?"var(--amber)":"var(--red)")+'">'+c.score+' / 100</b> · порог 80</div>'+
+'<div class="bar '+bcls(c.score)+'"><i style="width:'+c.score+'%"></i></div>'+
+(c.notified?'<div class="note a">Условия лота изменены — уведомление отправлено кандидату.</div>':'')+
+'<div class="row" style="margin-top:auto">'+act+'</div></div>';}).join("");}
+
+function rContracts(){var L=myContracts();
+$("#contracts-list").innerHTML=L.map(function(c){var o=obj(c.objectId),a=app(c.applicationId);
+var done=c.offerSigned&&c.ownerSigned&&c.depositHeld;
+return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(title(o))+'</h3>'+(done?'<span class="tag g">Заключён</span>':'<span class="tag a">В процессе</span>')+'</div>'+
+'<p class="muted">Договор '+c.id.toUpperCase()+' · соарендатор '+esc(a?a.seeker:"—")+' · '+money(o.price)+' ₽/мес · депозит '+money(o.deposit)+' ₽</p>'+
+'<div class="signs"><div class="sign '+(c.offerSigned?"ok":"")+'">'+(c.offerSigned?"✓ Оферта подписана":"Оферта не подписана")+'</div>'+
+'<div class="sign '+(c.ownerSigned?"ok":"")+'">'+(c.ownerSigned?"✓ Подпись инициатора":"Ожидает подписи")+'</div>'+
+'<div class="sign '+(c.depositHeld?"ok":"")+'">'+(c.depositHeld?"✓ Депозит удержан":"Депозит не зарезервирован")+'</div></div>'+
+'<div class="row mt"><button class="btn bv" data-act="sign-contract" data-id="'+c.id+'"'+(c.ownerSigned?" disabled":"")+'>'+(c.ownerSigned?"✓ Договор подписан":"Подписать договор со своей стороны")+'</button></div></div>';}).join("")
+||'<div class="card empty">Договоров пока нет.<div class="row mt" style="justify-content:center"><button class="btn" data-act="go" data-id="candidates">Перейти к кандидатам</button></div></div>';}
+
+function rVerify(){$("#vc").textContent="В очереди: "+S.data.verifications.filter(function(v){return v.status==="pending";}).length;
+$("#verify-list").innerHTML=S.data.verifications.map(function(v){
+return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(v.name)+'</h3>'+stag(v.status)+'</div>'+
+'<p class="muted">Паспорт '+esc(v.passport)+' · заявление от '+v.date+'</p>'+
+'<div class="row mt"><button class="btn bs bo" data-act="docs" data-id="'+v.id+'">Просмотреть документы</button>'+
+'<button class="btn bs bg" data-act="ver-ok" data-id="'+v.id+'"'+(v.status!=="pending"?" disabled":"")+'>Одобрить верификацию</button>'+
+'<button class="btn bs br" data-act="ver-no" data-id="'+v.id+'"'+(v.status!=="pending"?" disabled":"")+'>Отклонить</button></div></div>';}).join("");}
+
+function rDisp(){$("#dc").textContent="Открыто: "+S.data.disputes.filter(function(d){return d.status==="open";}).length;
+$("#disp-list").innerHTML=S.data.disputes.map(function(d){var o=obj(d.objectId);
+return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(d.subject)+'</h3>'+stag(d.status)+'</div>'+
+'<p class="muted">'+esc(d.parties)+' · '+esc(title(o))+', '+esc(o?o.address:"")+'</p>'+
+(d.claim?'<p class="muted">Сумма претензии: <b style="color:var(--red)">'+money(d.claim)+' ₽</b></p>':'')+
+(d.status==="resolved"?'<div class="note g mt">Решение: '+(d.decision==="withhold"?("удержать "+money(d.held)+" ₽ из депозита"):"вернуть депозит полностью")+'. Спор закрыт.</div>':'')+
+'<div class="row mt"><button class="btn bs bo" data-act="materials" data-id="'+d.id+'">Материалы спора</button>'+
+'<button class="btn bs ba" data-act="decide" data-id="'+d.id+'"'+(d.status!=="open"?" disabled":"")+'>Принять решение</button></div></div>';}).join("");}
+
+function blockers(d){return{open:S.data.disputes.some(function(x){return x.depositId===d.id&&x.status==="open";}),debt:d.debt>0};}
+function rDep(){$("#dep-body").innerHTML=S.data.deposits.map(function(d){var o=obj(d.objectId),b=blockers(d),bl=b.open||b.debt;
+return '<tr><td class="mono">'+d.id+'</td><td>'+esc(d.user)+'</td><td>'+esc(o?o.district:"—")+'</td>'+
+'<td><b>'+money(d.amount)+' ₽</b></td><td>'+stag(d.status)+'</td>'+
+'<td>'+(d.status!=="held"?'<span class="muted">—</span>':bl?'<span class="tag a">'+(b.open?"Открытый спор":"Задолженность")+'</span>':'<span class="tag g">Ограничений нет</span>')+'</td>'+
+'<td><div class="row"><button class="btn bs bg" data-act="refund" data-id="'+d.id+'"'+((d.status!=="held"||bl)?" disabled":"")+'>Вернуть</button>'+
+'<button class="btn bs br" data-act="withhold" data-id="'+d.id+'"'+(d.status!=="held"?" disabled":"")+'>Удержать</button></div></td></tr>';}).join("");
+$("#bl-body").innerHTML=S.data.blacklist.map(function(b){
+return '<tr><td>'+esc(b.user)+'</td><td>'+esc(b.reason)+'</td><td class="mono">'+b.date+'</td><td><span class="tag r">Заблокирован</span></td>'+
+'<td><button class="btn bs bo" data-act="unblock" data-id="'+b.id+'">Разблокировать</button></td></tr>';}).join("")
+||'<tr><td colspan="5" class="empty">Реестр пуст</td></tr>';
+var us=$("#bl-user"),rs=$("#bl-reason");
+if(!us.options.length){us.add(new Option("— выберите пользователя —",""));S.data.directory.forEach(function(n){us.add(new Option(n,n));});}
+if(!rs.options.length){rs.add(new Option("— выберите причину —",""));REASONS.forEach(function(n){rs.add(new Option(n,n));});}}
+
+function rTests(){var sel=$("#t-name");
+if(!sel.options.length)PARTICIPANTS.forEach(function(n){sel.add(new Option(n,n));});
+var one=$("#t-one");
+if(!one.options.length)TASKS.forEach(function(t){one.add(new Option("S"+t.id+" · "+t.name,t.id));});
+$("#t-list").innerHTML=TASKS.map(function(t){
+return '<tr><td class="mono">S'+t.id+'</td><td><b>'+esc(t.name)+'</b></td><td>'+ROLES[t.role]+'</td><td style="max-width:520px">'+esc(t.task)+'</td><td class="num">'+nf(GOMS[t.id])+'</td></tr>';}).join("");
+$("#t-count").textContent="Записей: "+S.runs.length;
+$("#t-runs").innerHTML=S.runs.slice().reverse().slice(0,150).map(function(r){
+return '<tr><td>S'+r.scenario+' · '+esc(task(r.scenario)?task(r.scenario).name:"")+'</td><td>'+esc(r.participant)+'</td><td class="num">'+(r.rep||1)+'</td>'+
+'<td class="num">'+nf(r.ms/1000)+'</td><td class="num">'+(r.clicks||0)+' / '+(r.miss||0)+'</td><td class="num">'+((r.errors||[]).length)+'</td>'+
+'<td class="num">'+(r.seq==null?"—":r.seq)+'</td><td>'+(r.outcome==="success"?'<span class="pill ok">Засчитано</span>':r.outcome==="partial"?'<span class="pill mid">Частично</span>':'<span class="pill no">'+OUTC[r.outcome||"abandoned"]+'</span>')+'</td></tr>';}).join("")
+||'<tr><td colspan="8" class="empty">Прохождений пока нет</td></tr>';}
+
+function scaleHTML(cur,key,idx,lo,hi){var b="";
+for(var v=lo;v<=hi;v++)b+='<button data-sk="'+key+'" data-si="'+(idx==null?"":idx)+'" data-sv="'+v+'"'+(cur===v?' class="sel"':'')+'>'+v+'</button>';
+return '<div class="scale">'+b+'</div>';}
+function susScore(a){if(!a)return null;var t=0,ok=true;
+a.forEach(function(v,i){if(v==null){ok=false;return;}t+=(i%2===0)?(v-1):(5-v);});return ok?t*2.5:null;}
+function umuxScore(a){if(!a||a[0]==null||a[1]==null)return null;return (a[0]+a[1]-2)*100/12;}
+
+function rSurvey(){var sel=$("#sv-name"),ns=names();
+sel.innerHTML=ns.map(function(n){return '<option value="'+esc(n)+'"'+(n===S.svName?" selected":"")+'>'+esc(n)+'</option>';}).join("");
+if(!S.svName||ns.indexOf(S.svName)<0)S.svName=ns[0]||null;
+sel.value=S.svName||"";
+var p=S.svName;
+if(!p){$("#sv-fill").value="нет участников";$("#sv-body").innerHTML='<div class="card empty">Добавьте участника на вкладке «Тесты» или нажмите «Загрузить csv».</div>';return;}
+var sv=surv(p),runs=S.runs.filter(function(r){return r.participant===p;});
+var filled=0,total=6;
+if(susScore(sv.sus)!=null)filled++;if(umuxScore(sv.umux)!=null)filled++;
+if(sv.nps!=null)filled++;if(sv.csat!=null)filled++;if(sv.ces!=null)filled++;
+if(sv.lik&&sv.lik.filter(function(v){return v!=null;}).length===4)filled++;
+$("#sv-fill").value=filled+" из "+total+" шкал · попыток "+runs.length;
+var h='<div class="card"><h3>SEQ по заданиям · 1 — очень трудно, 7 — очень легко</h3><div class="tw"><table>'+
+'<thead><tr><th>Сценарий</th><th>Попытка</th><th>Результат</th><th>Время, с</th><th>SEQ</th></tr></thead><tbody>'+
+(runs.length?runs.map(function(r){
+return '<tr><td>S'+r.scenario+'</td><td class="num">'+(r.rep||1)+'</td><td>'+OUTC[r.outcome||"success"]+'</td><td class="num">'+nf(r.ms/1000,1)+'</td>'+
+'<td><div class="scale">'+[1,2,3,4,5,6,7].map(function(v){return '<button data-srun="'+r.id+'" data-sv="'+v+'"'+(r.seq===v?' class="sel"':'')+'>'+v+'</button>';}).join("")+'</div></td></tr>';}).join("")
+:'<tr><td colspan="5" class="empty">Попыток нет</td></tr>')+'</tbody></table></div></div>';
+h+='<div class="card"><h3>SUS · 10 утверждений, шкала 1–5</h3><p class="muted">1 — полностью не согласен, 5 — полностью согласен. Нечётные пункты прямые, чётные обратные.</p>'+
+SUS_ITEMS.map(function(t,i){return '<div class="q"><p>'+(i+1)+'. '+esc(t)+'</p>'+scaleHTML((sv.sus||[])[i],"sus",i,1,5)+'</div>';}).join("")+
+'<div class="kv mt"><span>Итоговый балл SUS</span><b>'+(susScore(sv.sus)==null?"—":nf(susScore(sv.sus),1))+'</b></div></div>';
+h+='<div class="card"><h3>UMUX-LITE · 2 утверждения, шкала 1–7</h3>'+
+'<div class="note a">Формула ((сумма − 2) × 100 / 12) относится к семибалльной шкале: делитель 12 = 2 × (7 − 1). При шкале 1–5 максимум составил бы 66,7 и порог 68 был бы недостижим, поэтому используется стандартная шкала 1–7.</div>'+
+UMUX_ITEMS.map(function(t,i){return '<div class="q mt"><p>'+(i+1)+'. '+esc(t)+'</p>'+scaleHTML((sv.umux||[])[i],"umux",i,1,7)+'</div>';}).join("")+
+'<div class="kv mt"><span>Итоговый балл UMUX-LITE</span><b>'+(umuxScore(sv.umux)==null?"—":nf(umuxScore(sv.umux),1))+'</b></div></div>';
+h+='<div class="card"><h3>NPS · 0–10</h3><div class="q"><p>Насколько вероятно, что вы порекомендуете платформу другу или однокурснику?</p>'+scaleHTML(sv.nps,"nps",null,0,10)+'</div></div>';
+h+='<div class="card"><h3>CSAT · 1–5</h3><div class="q"><p>Насколько вы удовлетворены работой с платформой?</p>'+scaleHTML(sv.csat,"csat",null,1,5)+'</div></div>';
+h+='<div class="card"><h3>CES · 1–7</h3><div class="q"><p>Сколько усилий вам потребовалось, чтобы решить свои задачи? 1 — минимум усилий, 7 — максимум.</p>'+scaleHTML(sv.ces,"ces",null,1,7)+'</div></div>';
+h+='<div class="card"><h3>Likert (ad-hoc) · 1–5</h3>'+LIK_ITEMS.map(function(t,i){return '<div class="q"><p>'+(i+1)+'. '+esc(t)+'</p>'+scaleHTML((sv.lik||[])[i],"lik",i,1,5)+'</div>';}).join("")+'</div>';
+h+='<div class="card"><h3>Отложенный опрос</h3><p class="muted">Заполняется при повторном контакте. До заполнения D1/D7 — «Нет данных».</p>'+
+'<div class="row"><button class="btn bs bo" data-ret="d1" data-rv="1">D1: вернулся</button><button class="btn bs bo" data-ret="d1" data-rv="0">D1: не вернулся</button>'+
+'<button class="btn bs bo" data-ret="d7" data-rv="1">D7: вернулся</button><button class="btn bs bo" data-ret="d7" data-rv="0">D7: не вернулся</button></div>'+
+'<div class="kv mt"><span>Retention D1</span><b>'+(sv.d1==null?"—":sv.d1?"вернулся":"не вернулся")+'</b></div>'+
+'<div class="kv mt"><span>Retention D7</span><b>'+(sv.d7==null?"—":sv.d7?"вернулся":"не вернулся")+'</b></div></div>';
+$("#sv-body").innerHTML=h;
+$$("#sv-body .scale button").forEach(function(b){b.onclick=function(){
+var rid=b.getAttribute("data-srun");
+if(rid){var r=S.runs.filter(function(x){return x.id===rid;})[0];if(r){r.seq=+b.getAttribute("data-sv");save();rSurvey();}return;}
+var k=b.getAttribute("data-sk"),i=b.getAttribute("data-si"),v=+b.getAttribute("data-sv");
+if(i==="")sv[k]=v;else{if(!sv[k])sv[k]=[];sv[k][+i]=v;}
+save();rSurvey();};});
+$$("#sv-body [data-ret]").forEach(function(b){b.onclick=function(){sv[b.getAttribute("data-ret")]=b.getAttribute("data-rv")==="1";save();rSurvey();};});}
+
+function uxMetrics(){
+var A=S.runs,n=A.length,ns=names().filter(function(p){return A.some(function(r){return r.participant===p;});});
+var su=A.filter(function(r){return r.outcome==="success";}),pa=A.filter(function(r){return r.outcome==="partial";}),ab=A.filter(function(r){return r.outcome==="abandoned";});
+var er=A.reduce(function(s,r){return s+(r.errors||[]).length;},0);
+var ne=A.filter(function(r){return !(r.errors||[]).length;}).length;
+var cl=A.reduce(function(s,r){return s+(r.clicks||0);},0),mi=A.reduce(function(s,r){return s+(r.miss||0);},0);
+var nv=A.reduce(function(s,r){return s+(r.nav||0);},0),bk=A.reduce(function(s,r){return s+(r.back||0);},0);
+var as=A.filter(function(r){return r.assist;}).length;
+var se=A.reduce(function(s,r){return s+(r.searches||0);},0),ze=A.reduce(function(s,r){return s+(r.zero||0);},0),so=A.reduce(function(s,r){return s+(r.searchOk||0);},0);
+var M=[];
+function add(g,name,f,inp,v,u,b,st,c){M.push({g:g,name:name,f:f,inp:inp,v:v,u:u,b:b,st:st,c:c});}
+function hi(v,g,w){return v==null?"n":v>=g?"g":v>=w?"w":"p";}
+function lo(v,g,w){return v==null?"n":v<=g?"g":v<=w?"w":"p";}
+var tsr=n?su.length/n*100:null;
+add(1,"Task Success Rate","успешные / все попытки × 100 %",su.length+" / "+n,tsr,"%","≥ 78 % (Nielsen Norman Group)",hi(tsr,78,60),
+tsr==null?"Нет попыток.":tsr>=78?"Доля успешных прохождений соответствует норме.":"Ниже нормы — требуется доработка сценариев.");
+var per=TASKS.map(function(t){var ok=A.filter(function(r){return r.scenario===t.id&&r.outcome==="success"&&(r.rep||1)===1;});
+var m=median(ok.map(function(r){return r.ms/1000;}));return {t:t,m:m,n:ok.length,r:m==null?null:m/GOMS[t.id]};});
+var worst=null;per.forEach(function(x){if(x.r!=null&&(!worst||x.r>worst.r))worst=x;});
+add(1,"Time on Task (медиана)","медиана успешных первых попыток",per.map(function(x){return "S"+x.t.id+": "+(x.m==null?"—":nf(x.m,1));}).join("; "),
+worst?worst.r:null,"×GOMS","≤ 1,5×GOMS (оценка ЛР6)",worst==null?"n":worst.r<=1.5?"g":worst.r<=2.5?"w":"p",
+worst?("Наибольшее отклонение — S"+worst.t.id+": "+nf(worst.m,1)+" с против GOMS "+nf(GOMS[worst.t.id],2)+" с (×"+nf(worst.r,2)+")."):"Нет успешных прохождений.");
+var cr=n?(su.length+0.5*pa.length)/n:null;
+add(1,"Completion rate","(успешные + 0,5 × частичные) / все попытки","("+su.length+" + 0,5×"+pa.length+") / "+n,cr,"","≥ 0,78",hi(cr,0.78,0.6),
+cr==null?"Нет попыток.":cr>=0.78?"Взвешенная завершаемость в норме.":"Ниже нормы.");
+var le=[];ns.forEach(function(p){
+var a1=A.filter(function(r){return r.participant===p&&r.scenario===4&&(r.rep||1)===1&&r.outcome==="success";})[0];
+var a3=A.filter(function(r){return r.participant===p&&r.scenario===4&&r.rep===3&&r.outcome==="success";})[0];
+if(a1&&a3&&a1.ms>0)le.push((a1.ms-a3.ms)/a1.ms*100);});
+var lm=median(le);
+add(1,"Learnability","медиана (T1 − T3) / T1 × 100 %, сценарий S4",le.length?le.map(function(v){return nf(v,1)+"%";}).join("; "):"нет пар T1/T3",lm,"%","снижение ≥ 30–50 %",hi(lm,30,20),
+lm==null?"Нужны успешные попытки 1 и 3 сценария S4.":lm>=30?"Время снижается на "+nf(lm,1)+" % — обучаемость в норме.":"Слабое снижение времени при повторении.");
+var abr=n?ab.length/n*100:null;
+add(1,"Abandonment rate","брошено / начатых × 100 %",ab.length+" / "+n,abr,"%","≤ 20 %",lo(abr,20,35),
+abr==null?"Нет попыток.":abr<=20?"Доля брошенных сценариев в норме.":"Слишком много брошенных сценариев.");
+var efr=n?ne/n*100:null;
+add(1,"Error-free rate","прохождения без ошибок / все × 100 %",ne+" / "+n,efr,"%","≥ 80 %",hi(efr,80,65),
+efr==null?"Нет попыток.":efr>=80?"Большинство прохождений без ошибок.":"Много прохождений с ошибками.");
+var err=n?er/n*100:null;
+add(2,"Error rate","ошибки / все попытки × 100 % (ошибок на 100 попыток)",er+" / "+n,err,"%","≤ 10–15 %",lo(err,10,15),
+err==null?"Нет попыток.":err<=10?"Плотность ошибок низкая.":err<=15?"У верхней границы нормы.":"Выше нормы.");
+var ept=n?er/n:null;
+add(2,"Errors per task","все ошибки / все попытки",er+" / "+n,ept,"ош.","≤ 0,5–1",lo(ept,0.5,1),
+ept==null?"Нет попыток.":ept<=0.5?"Среднее число ошибок низкое.":"Повышено.");
+var mr=cl?mi/cl*100:null;
+add(2,"Misclick rate","ложные клики / все клики × 100 %",mi+" / "+cl,mr,"%","≤ 5 %",lo(mr,5,10),
+mr==null?"Кликов нет.":mr<=5?"Целевые области различимы.":"Много кликов не по цели.");
+var br=nv?bk/nv*100:null;
+add(2,"Backtracking rate","возвраты / все переходы × 100 %",bk+" / "+nv,br,"%","минимум (принято ≤ 10 %)",lo(br,10,20),
+br==null?"Переходов нет.":br<=10?"Возвраты единичны.":"Частые возвраты — навигация требует доработки.");
+var ar=n?as/n*100:null;
+add(2,"Assistance rate","попытки с помощью / все × 100 %",as+" / "+n,ar,"%","0 % в формальном тесте",ar==null?"n":ar===0?"g":ar<=5?"w":"p",
+ar==null?"Нет попыток.":ar===0?"Помощь не потребовалась.":"Помощь в "+as+" попытках — формальный критерий 0 % не выполнен.");
+var ss=[];ns.forEach(function(p){var v=susScore(surv(p).sus);if(v!=null)ss.push(v);});
+var sm=mean(ss);
+add(3,"SUS","Σ(нечёт: оценка−1; чёт: 5−оценка) × 2,5",ss.length?ss.map(function(v){return nf(v,1);}).join("; "):"анкеты не заполнены",sm,"балл","≥ 68 норма; ≥ 80 отлично",hi(sm,80,68),
+sm==null?"Анкеты SUS не заполнены.":sm>=80?"Отлично.":sm>=68?"Норма.":"Ниже нормы.");
+var um=[];ns.forEach(function(p){var v=umuxScore(surv(p).umux);if(v!=null)um.push(v);});
+var umm=mean(um);
+add(3,"UMUX-LITE","((сумма − 2) × 100 / 12), шкала 1–7",um.length?um.map(function(v){return nf(v,1);}).join("; "):"анкеты не заполнены",umm,"балл","≥ 68",hi(umm,80,68),
+umm==null?"Анкеты не заполнены.":umm>=68?"Согласуется с SUS и выше нормы.":"Ниже нормы.");
+var sq=[];A.forEach(function(r){if(r.seq!=null)sq.push(r.seq);});
+var sqm=mean(sq);
+add(3,"SEQ","среднее по оценкам после заданий, 1–7",sq.length+" оценок",sqm,"балл","≥ 5,5",hi(sqm,5.5,4.5),
+sqm==null?"Оценок нет.":sqm>=5.5?"Задачи ощущаются лёгкими.":"Задачи ощущаются трудными.");
+var np=ns.map(function(p){return surv(p).nps;}).filter(function(v){return v!=null;});
+var pr=np.filter(function(v){return v>=9;}).length,de=np.filter(function(v){return v<=6;}).length;
+var nps=np.length?pr/np.length*100-de/np.length*100:null;
+add(3,"NPS","% промоутеров (9–10) − % критиков (0–6)",np.length?(pr+"/"+np.length+" − "+de+"/"+np.length):"анкеты не заполнены",nps,"пункт","> 0 хорошо; > 30 отлично",hi(nps,30,0),
+nps==null?"Анкеты не заполнены.":nps>30?"Отлично.":nps>0?"Положительно.":"Неположительный.");
+var cs=ns.map(function(p){return surv(p).csat;}).filter(function(v){return v!=null;});
+var csm=mean(cs),csat=csm==null?null:csm/5*100;
+add(3,"CSAT","среднее 1–5 / 5 × 100 %",cs.length?cs.join("; "):"анкеты не заполнены",csat,"%","≥ 80 %",hi(csat,80,70),
+csat==null?"Анкеты не заполнены.":csat>=80?"Выше порога.":"Ниже порога.");
+var ce=ns.map(function(p){return surv(p).ces;}).filter(function(v){return v!=null;});
+var cem=mean(ce);
+add(3,"CES","среднее усилий 1–7 (1 — минимум)",ce.length?ce.join("; "):"анкеты не заполнены",cem,"балл","≤ 2",lo(cem,2,3),
+cem==null?"Анкеты не заполнены.":cem<=2?"Затраты усилий низкие.":"Усилия выше целевого уровня.");
+var lk=[];ns.forEach(function(p){var a=surv(p).lik;if(a)a.forEach(function(v){if(v!=null)lk.push(v);});});
+var lkm=mean(lk);
+add(3,"Likert (ad-hoc)","среднее по 4 утверждениям, 1–5",lk.length+" оценок",lkm,"балл","≥ 4 (принято)",hi(lkm,4,3.5),
+lkm==null?"Анкета не заполнена.":lkm>=4?"Понятность высокая.":"Понятность требует доработки.");
+var conv=ns.filter(function(p){return A.some(function(r){return r.participant===p&&r.outcome==="success";});}).length;
+var cvr=ns.length?conv/ns.length*100:null;
+add(4,"Conversion rate","участники с целевым действием / все × 100 %",conv+" / "+ns.length,cvr,"%","по нише (принято ≥ 80 %)",hi(cvr,80,60),
+cvr==null?"Нет участников.":"Целевое действие достигнуто у "+nf(cvr,1)+" % участников.");
+var bo=A.filter(function(r){return (r.ctl||0)===0;}).length,bnr=n?bo/n*100:null;
+add(4,"Bounce rate","попытки без целевых кликов / все × 100 %",bo+" / "+n,bnr,"%","≤ 40–60 %",lo(bnr,40,60),
+bnr==null?"Нет попыток.":bnr<=40?"Отказов без взаимодействия почти нет.":"Много визитов без взаимодействия.");
+var d1a=ns.map(function(p){return surv(p).d1;}),d1n=d1a.filter(function(v){return v!=null;}).length,d1t=d1a.filter(function(v){return v===true;}).length;
+var r1=d1n?d1t/d1n*100:null;
+add(4,"Retention D1","вернувшиеся через 1 день / опрошенные × 100 %",d1n?(d1t+" / "+d1n):"follow-up не проведён",r1,"%","по продукту",r1==null?"n":"i",
+r1==null?"Данные собираются отложенным опросом.":"D1 = "+nf(r1,1)+" %.");
+var d7a=ns.map(function(p){return surv(p).d7;}),d7n=d7a.filter(function(v){return v!=null;}).length,d7t=d7a.filter(function(v){return v===true;}).length;
+var r7=d7n?d7t/d7n*100:null;
+add(4,"Retention D7","вернувшиеся через 7 дней / опрошенные × 100 %",d7n?(d7t+" / "+d7n):"follow-up не проведён",r7,"%","по продукту",r7==null?"n":"i",
+r7==null?"Данные собираются отложенным опросом.":"D7 = "+nf(r7,1)+" %.");
+var fa=FEATS.map(function(f){var k=ns.filter(function(p){return surv(p).features[f[0]];}).length;return {n:f[1],k:k,p:ns.length?k/ns.length*100:null};});
+var fam=mean(fa.map(function(x){return x.p;}).filter(function(v){return v!=null;}));
+add(4,"Feature adoption","использовавших функцию / все участники × 100 %",fa.map(function(x){return x.n+": "+x.k+"/"+ns.length;}).join("; "),fam,"%","по продукту",fam==null?"n":"i",
+fam==null?"Нет данных.":"Среднее освоение функций "+nf(fam,1)+" %.");
+var ssr=se?so/se*100:null;
+add(4,"Search success rate","успешные поиски / все поиски × 100 %",so+" / "+se,ssr,"%","≥ 80 %",hi(ssr,80,65),
+ssr==null?"Поисков нет.":ssr>=80?"Поиск результативен.":"Поиск часто не приводит к результату.");
+var zrr=se?ze/se*100:null;
+add(4,"Zero results rate","пустые выдачи / все поиски × 100 %",ze+" / "+se,zrr,"%","≤ 5–10 %",lo(zrr,5,10),
+zrr==null?"Поисков нет.":zrr<=5?"Пустых выдач почти нет.":zrr<=10?"У верхней границы нормы.":"Много пустых выдач.");
+return M;}
+
+var UST={g:"Good",w:"Needs work",p:"Poor",i:"Инфо",n:"Нет данных"};
+var USC={g:"ok",w:"mid",p:"no",i:"inf",n:"non"};
+var UGN={1:"Эффективность: время и успех",2:"Ошибки и затраты",3:"Субъективные шкалы",4:"Поведенческие и бизнес-показатели"};
+var UGC={1:"var(--blue)",2:"var(--amber)",3:"var(--violet)",4:"var(--green)"};
+
+function rUX(){var M=uxMetrics(),t={g:0,w:0,p:0,i:0,n:0};M.forEach(function(m){t[m.st]++;});
+var ns=names().filter(function(p){return S.runs.some(function(r){return r.participant===p;});});
+$("#ux-top").innerHTML='<div class="stat"><b>'+M.length+'</b><span>Метрик рассчитано</span></div>'+
+'<div class="stat"><b style="color:var(--green)">'+t.g+'</b><span>Good</span></div>'+
+'<div class="stat"><b style="color:var(--amber)">'+t.w+'</b><span>Needs work</span></div>'+
+'<div class="stat"><b style="color:var(--red)">'+t.p+'</b><span>Poor</span></div>'+
+'<div class="stat"><b>'+ns.length+'</b><span>Участников · '+S.runs.length+' попыток</span></div>';
+var h="";
+[1,2,3,4].forEach(function(g){
+h+='<div class="grpbar"><span class="dot" style="background:'+UGC[g]+'"></span><b>'+UGN[g]+'</b><em>группа '+g+'</em></div>';
+h+='<div class="card" style="padding:0;overflow:hidden"><div class="tw" style="border:none;border-radius:0"><table style="min-width:1000px">'+
+'<thead><tr><th>Метрика</th><th>Формула</th><th>Исходные данные</th><th>Значение</th><th>Эталон</th><th>Статус</th><th>Вывод</th></tr></thead><tbody>'+
+M.filter(function(m){return m.g===g;}).map(function(m){
+return '<tr><td><b>'+esc(m.name)+'</b></td><td class="muted">'+esc(m.f)+'</td><td class="muted" style="max-width:280px">'+esc(m.inp)+'</td>'+
+'<td class="num">'+(m.v==null?"—":nf(m.v,2)+(m.u?" "+m.u:""))+'</td><td class="muted">'+esc(m.b)+'</td>'+
+'<td><span class="pill '+USC[m.st]+'">'+UST[m.st]+'</span></td><td class="muted" style="max-width:300px">'+esc(m.c)+'</td></tr>';}).join("")+
+'</tbody></table></div></div>';});
+$("#ux-body").innerHTML=h;
+var rows=[];
+ns.forEach(function(p){
+var p1=S.runs.filter(function(r){return r.participant===p&&r.scenario===4&&(r.rep||1)===1&&r.outcome==="success";})[0];
+var p2=S.runs.filter(function(r){return r.participant===p&&r.scenario===4&&r.rep===2&&r.outcome==="success";})[0];
+var p3=S.runs.filter(function(r){return r.participant===p&&r.scenario===4&&r.rep===3&&r.outcome==="success";})[0];
+if(p1&&p3)rows.push({p:p,a:p1.ms/1000,b:p2?p2.ms/1000:null,c:p3.ms/1000});});
+if(!rows.length){$("#ux-learn").innerHTML='<div class="empty">Нужны успешные попытки 1 и 3 сценария S4. Запустите «Кривая обучаемости: S4 ×3» или нажмите «Загрузить csv».</div>';return;}
+var mx=Math.max.apply(null,rows.map(function(r){return r.a;}));
+$("#ux-learn").innerHTML='<div class="tw"><table><thead><tr><th>Участник</th><th>T1, с</th><th>T2, с</th><th>T3, с</th><th>Снижение</th><th>Визуально</th></tr></thead><tbody>'+
+rows.map(function(r){var d=(r.a-r.c)/r.a*100;
+return '<tr><td>'+esc(r.p)+'</td><td class="num">'+nf(r.a,2)+'</td><td class="num">'+(r.b==null?"—":nf(r.b,2))+'</td><td class="num">'+nf(r.c,2)+'</td>'+
+'<td class="num">−'+nf(d,1)+' %</td><td style="min-width:170px">'+
+'<div class="bar" style="width:'+(r.a/mx*100).toFixed(1)+'%"><i style="background:var(--blue)"></i></div>'+
+'<div class="bar" style="margin-top:5px;width:'+(r.c/mx*100).toFixed(1)+'%"><i></i></div></td></tr>';}).join("")+
+'</tbody></table></div><p class="muted mt">Верхняя полоса — первая попытка, нижняя — третья. Медианное снижение: '+nf(median(rows.map(function(r){return (r.a-r.c)/r.a*100;})),1)+' %.</p>';}
+
+function computeStats(vals,mu){var n=vals.length;
+if(!n)return{n:0,mean:0,varr:0,sd:0,se:0,t:0,tc:0,lo:0,hi:0,reject:false,mu:mu};
+var m=vals.reduce(function(a,b){return a+b;},0)/n;
+var v=n>1?vals.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(n-1):0;
+var sd=Math.sqrt(v),se=sd/Math.sqrt(n),tc=tCrit(n-1),t=se>0?(m-mu)/se:0,half=tc*se;
+return{n:n,mean:m,varr:v,sd:sd,se:se,t:t,tc:tc,lo:m-half,hi:m+half,reject:Math.abs(t)>tc,mu:mu};}
+function firstRuns(){return S.runs.filter(function(r){return (r.rep||1)===1;});}
+function allStats(){return TASKS.map(function(t){
+var ok=firstRuns().filter(function(r){return r.scenario===t.id&&r.ok;}).map(function(r){return r.ms/1000;});
+var failed=firstRuns().filter(function(r){return r.scenario===t.id&&!r.ok;});
+return{task:t,st:computeStats(ok,GOMS[t.id]),failed:failed};});}
+function chartSVG(rows){var R=rows.filter(function(r){return r.st.n;});
+if(!R.length)return '<div class="empty">Нет данных для построения диаграммы</div>';
+var W=980,rh=54,H=R.length*rh+34;
+var max=Math.max.apply(null,R.map(function(r){return Math.max(r.st.mean,r.task.id?GOMS[r.task.id]:0);}))*1.16;
+var col={seeker:"#0ea371",initiator:"#2563eb",admin:"#7c4ddb"};
+function bw(v){return Math.max(2,v/max*(W-330));}
+var out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+R.forEach(function(r,i){var y=i*rh+16,c=col[r.task.role],mu=GOMS[r.task.id];
+out+='<text x="0" y="'+(y+13)+'" fill="#647192" font-size="11.5" font-family="ui-monospace,Consolas,monospace">S'+r.task.id+' · '+(r.task.role==="seeker"?"искатель":r.task.role==="initiator"?"инициатор":"админ")+'</text>'+
+'<rect x="168" y="'+y+'" width="'+bw(mu).toFixed(1)+'" height="13" rx="6.5" fill="#cfd8ea"/>'+
+'<text x="'+(168+bw(mu)+8).toFixed(1)+'" y="'+(y+11)+'" fill="#647192" font-size="10.5" font-family="ui-monospace,Consolas,monospace">'+nf(mu)+' с</text>'+
+'<rect x="168" y="'+(y+18)+'" width="'+bw(r.st.mean).toFixed(1)+'" height="13" rx="6.5" fill="'+c+'"/>'+
+(r.st.reject?'<rect x="168" y="'+(y+18)+'" width="'+bw(r.st.mean).toFixed(1)+'" height="13" rx="6.5" fill="none" stroke="#dc3545" stroke-width="2" stroke-dasharray="4 3"/>':'')+
+'<text x="'+(168+bw(r.st.mean)+8).toFixed(1)+'" y="'+(y+29)+'" fill="#141d33" font-size="10.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">'+nf(r.st.mean)+' с</text>';});
+out+='</svg><div class="legend"><span><i style="background:#cfd8ea"></i>Оценка GOMS</span><span><i style="background:#2563eb"></i>Инициатор</span><span><i style="background:#0ea371"></i>Искатель</span><span><i style="background:#7c4ddb"></i>Администратор</span><span><i style="background:#fff;border:2px dashed #dc3545"></i>H₀ отвергается</span></div>';
+return out;}
+function rStats(){var rows=allStats(),fr=firstRuns();
+var okc=fr.filter(function(r){return r.ok;}).length,rej=rows.filter(function(r){return r.st.reject;}).length;
+var sumMean=rows.reduce(function(a,r){return a+r.st.mean;},0),sumMu=TASKS.reduce(function(a,t){return a+GOMS[t.id];},0);
+$("#st-top").innerHTML='<div class="stat"><b>'+fr.length+'</b><span>Первых попыток</span></div>'+
+'<div class="stat"><b>'+okc+'</b><span>Засчитано</span></div>'+
+'<div class="stat"><b>'+rej+' из '+rows.length+'</b><span>Сценариев с отклонением H₀</span></div>'+
+'<div class="stat"><b>'+nf(sumMean)+' / '+nf(sumMu)+' с</b><span>Сумма средних / сумма GOMS · превышение '+nf((sumMean-sumMu)/sumMu*100,1)+' %</span></div>';
+$("#st-chart").innerHTML=chartSVG(rows);
+$("#st-sum").innerHTML=rows.map(function(r){var s=r.st;
+return '<tr><td><b>S'+r.task.id+'.</b> '+esc(r.task.name)+'</td><td class="num">'+s.n+'</td><td class="num">'+nf(s.mean)+'</td><td class="num">'+nf(s.sd)+'</td>'+
+'<td class="num">'+nf(GOMS[r.task.id])+'</td><td class="num">'+nf(Math.abs(s.t),3)+'</td><td class="num">'+nf(s.tc,3)+'</td>'+
+'<td class="num">'+nf(s.lo)+'–'+nf(s.hi)+'</td><td>'+(s.reject?'<span class="pill no">Отвергается</span>':'<span class="pill ok">Не отвергается</span>')+'</td></tr>';}).join("");
+$("#st-detail").innerHTML=rows.map(function(r){var s=r.st,t=t=task(r.task.id);
+var cells=PARTICIPANTS.map(function(p){var rec=fr.filter(function(x){return x.scenario===t.id&&x.participant===p;})[0];
+if(!rec)return '<td class="num">—</td>';return '<td class="num">'+nf(rec.ms/1000)+(rec.ok?"":"*")+'</td>';}).join("");
+var extra=fr.filter(function(x){return x.scenario===t.id&&PARTICIPANTS.indexOf(x.participant)<0;});
+return '<div class="card"><h3>Сценарий '+t.id+' — '+esc(t.name)+'</h3>'+
+'<div class="tw"><table><thead><tr><th>Участник</th>'+PARTICIPANTS.map(function(p){return '<th>'+p+'</th>';}).join("")+'</tr></thead>'+
+'<tbody><tr><td><b>Время, с</b></td>'+cells+'</tr></tbody></table></div>'+
+(extra.length?'<p class="muted mt">Дополнительные: '+extra.map(function(x){return esc(x.participant)+" — "+nf(x.ms/1000)+" с";}).join("; ")+'</p>':'')+
+'<div class="kv mt"><span>Число засчитанных n</span><b>'+s.n+'</b><span>Среднее x̄</span><b>'+nf(s.mean)+' с</b>'+
+'<span>Исправленная дисперсия s²</span><b>'+nf(s.varr,4)+'</b><span>Стандартное отклонение s</span><b>'+nf(s.sd)+' с</b>'+
+'<span>Стандартная ошибка s/√n</span><b>'+nf(s.se,4)+'</b><span>Оценка GOMS μ₀</span><b>'+nf(GOMS[t.id])+' с</b>'+
+'<span>Степени свободы k</span><b>'+(s.n-1)+'</b><span>t кр (α = 0,05)</span><b>'+nf(s.tc,3)+'</b>'+
+'<span>|t набл|</span><b>'+nf(Math.abs(s.t),3)+'</b><span>95 % доверительный интервал</span><b>'+nf(s.lo)+' &lt; m &lt; '+nf(s.hi)+'</b></div>'+
+'<div class="note '+(s.reject?"a":"g")+' mt">'+(s.reject
+?("|t набл| = "+nf(Math.abs(s.t),3)+" &gt; t кр = "+nf(s.tc,3)+" — нулевая гипотеза отвергается. Оценка GOMS "+nf(GOMS[t.id])+" с "+(GOMS[t.id]<s.lo?"ниже нижней границы":"выше верхней границы")+" интервала.")
+:("|t набл| = "+nf(Math.abs(s.t),3)+" ≤ t кр = "+nf(s.tc,3)+" — оснований отвергнуть нулевую гипотезу нет. Оценка GOMS входит в 95 %-й доверительный интервал."))+'</div>'+
+(r.failed.length?'<p class="muted mt">Незасчитанные: '+r.failed.map(function(x){return esc(x.participant)+" — "+nf(x.ms/1000)+" с";}).join("; ")+'. Исключены из расчёта.</p>':'')+
+'</div>';}).join("");}
+
+function rJournal(){var ses={};S.log.forEach(function(e){ses[e.context.correlation_id]=1;});
+$("#j-top").innerHTML='<div class="stat"><b>'+S.log.length+'</b><span>Записей в журнале</span></div>'+
+'<div class="stat"><b>'+Object.keys(ses).length+'</b><span>Сеансов работы</span></div>'+
+'<div class="stat"><b>'+S.runs.filter(function(r){return r.ok;}).length+'</b><span>Засчитанных прохождений</span></div>';
+$("#j-body").innerHTML=S.log.slice(-150).reverse().map(function(e){
+return '<tr><td class="mono">'+e.timestamp.slice(11,23)+'</td><td>'+esc(e.context.participant||e.actor_id)+'</td>'+
+'<td>'+esc(ROLES[e.actor_role]||e.actor_role)+'</td><td class="mono" style="color:var(--blueD)">'+esc(e.action)+'</td>'+
+'<td class="mono">'+esc(e.object_type)+':'+esc(e.object_id)+'</td>'+
+'<td>'+(e.outcome==="success"?'<span class="tag g">Успешно</span>':'<span class="tag r">Ошибка</span>')+'</td></tr>';}).join("")
+||'<tr><td colspan="6" class="empty">Журнал пуст</td></tr>';}
+
+function rProfile(){var u=me(),mine=S.log.filter(function(e){return e.actor_id===u.id;});
+var extra=u.role==="seeker"?'<p class="muted mt">Скоринг-балл профиля: <b style="color:var(--green)">87 / 100</b></p><div class="bar" style="margin-top:6px"><i style="width:87%"></i></div>'
+:u.role==="initiator"?'<p class="muted mt">Активных лотов: <b>'+S.data.objects.filter(function(o){return o.owner===u.name&&o.status==="published";}).length+'</b></p>'
+:'<p class="muted mt">Открытых споров: <b>'+S.data.disputes.filter(function(d){return d.status==="open";}).length+'</b> · заявок на верификацию: <b>'+S.data.verifications.filter(function(v){return v.status==="pending";}).length+'</b></p>';
+$("#prof-body").innerHTML='<div class="grid g2"><div class="card"><h3>'+esc(u.name)+'</h3>'+
+'<p class="muted">Роль: '+ROLES[u.role]+'</p><p class="muted">Учётная запись: <span class="mono">'+u.login+'</span> · <span class="mono">'+u.id+'</span></p>'+
+extra+'<div class="row mt"><button class="btn bo" data-act="logout">Выйти из системы</button></div></div>'+
+'<div class="card"><h3>История действий</h3>'+mine.slice(-9).reverse().map(function(e){
+return '<p class="muted" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="mono">'+e.timestamp.slice(11,19)+'</span> · '+esc(e.action)+'</p>';}).join("")+'</div></div>';}
+
+/* ---------- прогон ---------- */
+function setupTask(t){
+S.data=seed();S.objectId=null;S.contractId=null;S.editLot=null;S.photos=0;S.filters={};
+if(t.id===4){
+S.data.applications=S.data.applications.filter(function(a){return a.objectId!=="obj_004";});
+S.data.contracts=S.data.contracts.filter(function(c){return c.objectId!=="obj_004";});
+}
+if(t.id===10){var d=S.data.disputes.filter(function(x){return x.id==="disp_001";})[0];if(d){d.status="resolved";d.decision="refund";d.held=0;}}
+if(t.id===6||t.id===5){var c=S.data.contracts.filter(function(x){return x.id===(t.id===6?"con_002":"con_001");})[0];if(c)S.contractId=c.id;}
+S.session=ACCOUNTS.filter(function(a){return a.role===t.role;})[0].id;
+S.sessionId=S.series.sid;
+S.screen=MENU[t.role][0][0];visited=[S.screen];}
+
+function startSeries(){
+var custom=$("#t-custom").value.trim(),name=custom||$("#t-name").value;
+if(!name){toast("Укажите имя участника","r");return;}
+surv(name);
+S.series={name:name,sid:uid("sess"),queue:TASKS.map(function(t){return {id:t.id,rep:1};}),idx:0,taskId:null,rep:1,
+t0:0,step:0,clicks:0,ctl:0,miss:0,nav:0,back:0,errors:[],assist:false,searches:0,zero:0,searchOk:0,pend:false};
+logEvent("series_start","series",S.series.sid,"success",{participant:name});
+startTask();toast("Серия заданий начата: "+name,"g");}
+function startOne(){
+var custom=$("#t-custom").value.trim(),name=custom||$("#t-name").value;
+if(!name){toast("Укажите имя участника","r");return;}
+surv(name);
+var id=+$("#t-one").value,rep=+$("#t-rep").value;
+S.series={name:name,sid:uid("sess"),queue:[{id:id,rep:rep}],idx:0,taskId:null,rep:rep,
+t0:0,step:0,clicks:0,ctl:0,miss:0,nav:0,back:0,errors:[],assist:false,searches:0,zero:0,searchOk:0,pend:false};
+logEvent("series_start","series",S.series.sid,"success",{participant:name,single:id});
+startTask();toast("Одиночный проход: S"+id+" · попытка "+rep,"g");}
+function startLearn(){
+var custom=$("#t-custom").value.trim(),name=custom||$("#t-name").value;
+if(!name){toast("Укажите имя участника","r");return;}
+surv(name);
+S.series={name:name,sid:uid("sess"),queue:[{id:4,rep:1},{id:4,rep:2},{id:4,rep:3}],idx:0,taskId:null,rep:1,
+t0:0,step:0,clicks:0,ctl:0,miss:0,nav:0,back:0,errors:[],assist:false,searches:0,zero:0,searchOk:0,pend:false};
+logEvent("series_start","series",S.series.sid,"success",{participant:name,learnability:4});
+startTask();toast("Кривая обучаемости: S4, три попытки","g");}
+function startTask(){var sr=S.series;if(!sr)return;
+if(sr.idx>=sr.queue.length){endSeries();return;}
+var q=sr.queue[sr.idx],t=task(q.id);
+sr.taskId=q.id;sr.rep=q.rep;sr.step=0;sr.t0=performance.now();
+sr.clicks=0;sr.ctl=0;sr.miss=0;sr.nav=0;sr.back=0;sr.errors=[];sr.assist=false;sr.searches=0;sr.zero=0;sr.searchOk=0;sr.pend=false;
+setupTask(t);
+$("#main").classList.add("testing");
+render();hud();}
+function hud(){var sr=S.series,el=$("#hud");
+if(!sr||sr.taskId===null){el.hidden=true;el.innerHTML="";return;}
+var t=task(sr.taskId);
+el.hidden=false;
+el.innerHTML='<div class="hud"><div class="hud-p"><i style="width:'+(sr.idx/sr.queue.length*100)+'%"></i></div><div class="hud-in">'+
+'<div class="hud-n"><b>'+(sr.idx+1)+'/'+sr.queue.length+'</b><span>задание</span></div>'+
+'<div class="hud-t"><b>S'+t.id+'. '+esc(t.name)+' · '+ROLES[t.role]+' · попытка '+sr.rep+'</b><p>'+esc(t.task)+'</p>'+
+'<p style="margin-top:4px">Клики '+(sr.clicks||0)+' · ложные '+(sr.miss||0)+' · ошибки '+sr.errors.length+' · поиски '+sr.searches+'</p></div>'+
+'<div class="hud-c"><div class="tm" id="hud-tm">00:00.0</div><span>время</span></div>'+
+'<div class="hud-b"><button class="btn bs bo" data-act="task-assist">Помощь</button>'+
+'<button class="btn bs ba" data-act="task-partial">Частично</button>'+
+'<button class="btn bs br" data-act="task-fail">Не могу выполнить</button>'+
+'<button class="btn bs bo" data-act="series-stop">Прервать</button></div></div></div>';}
+setInterval(function(){var sr=S.series;if(sr&&sr.taskId!==null){var e=performance.now()-sr.t0;
+var m=Math.floor(e/60000),s=Math.floor(e%60000/1000),d=Math.floor(e%1000/100);
+var n=$("#hud-tm");if(n)n.textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s+"."+d;}},100);
+
+function record(outcome){var sr=S.series;if(!sr||sr.taskId===null)return null;
+var ms=performance.now()-sr.t0;
+var r={id:uid("run"),scenario:sr.taskId,participant:sr.name,rep:sr.rep,ms:Math.round(ms),
+ok:outcome==="success",outcome:outcome,clicks:sr.clicks,ctl:sr.ctl,miss:sr.miss,nav:sr.nav,back:sr.back,
+errors:sr.errors.slice(),assist:sr.assist,searches:sr.searches,zero:sr.zero,searchOk:sr.searchOk,seq:null,src:"live"};
+S.runs.push(r);
+logEvent("scenario_end","scenario","S"+sr.taskId,outcome==="abandoned"?"failure":"success",
+{participant:sr.name,time_s:+(ms/1000).toFixed(2),outcome:outcome});
+sr.taskId=null;sr.idx++;save();
+$("#hud").hidden=true;
+return r;}
+function checkTask(action){var sr=S.series;if(!sr||sr.taskId===null)return;
+var t=task(sr.taskId);
+if(action===t.sig[sr.step]){sr.step++;hud();
+if(sr.step>=t.sig.length){var ms=performance.now()-sr.t0;var r=record("success");
+toast("Задание S"+t.id+" засчитано: "+nf(ms/1000)+" с","g");openSeq(r);}}}
+function openSeq(r){
+if(!r){advance();return;}
+openModal('<h3>SEQ · S'+r.scenario+' · попытка '+r.rep+'</h3><p class="lead">Насколько легко или трудно было выполнить это задание? 1 — очень трудно, 7 — очень легко.</p>'+
+'<div class="scale" id="seq-m">'+[1,2,3,4,5,6,7].map(function(v){return '<button data-v="'+v+'">'+v+'</button>';}).join("")+'</div>'+
+'<div class="row mt"><button class="btn" id="seq-next">Дальше</button><button class="btn bo" id="seq-skip">Пропустить</button></div>');
+$$("#seq-m button").forEach(function(b){b.onclick=function(){
+r.seq=+b.getAttribute("data-v");save();
+$$("#seq-m button").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");};});
+$("#seq-next").onclick=function(){closeModal();advance();};
+$("#seq-skip").onclick=function(){closeModal();advance();};}
+function advance(){setTimeout(function(){startTask();},250);}
+function failTask(){var sr=S.series;if(!sr||sr.taskId===null)return;
+var t=task(sr.taskId),r=record("abandoned");
+toast("Задание S"+t.id+" не засчитано","a");openSeq(r);}
+function partialTask(){var sr=S.series;if(!sr||sr.taskId===null)return;
+var t=task(sr.taskId),r=record("partial");
+toast("Задание S"+t.id+" отмечено как частично выполненное","a");openSeq(r);}
+function stopSeries(){var sr=S.series;if(!sr)return;
+logEvent("series_abort","series",sr.sid,"failure",{completed:sr.idx});
+S.series=null;$("#main").classList.remove("testing");$("#hud").hidden=true;save();render();toast("Серия прервана","a");}
+function endSeries(){var sr=S.series;if(!sr)return;
+var done=S.runs.filter(function(r){return r.participant===sr.name&&r.src==="live";});
+var ok=done.filter(function(r){return r.ok;});
+logEvent("series_end","series",sr.sid,"success",{participant:sr.name,counted:ok.length,total:done.length});
+S.series=null;$("#main").classList.remove("testing");$("#hud").hidden=true;save();
+var sum=ok.reduce(function(a,r){return a+r.ms;},0)/1000;
+openModal('<h3>Серия завершена</h3><p class="lead">Участник: <b>'+esc(sr.name)+'</b>. Засчитано '+ok.length+' из '+done.length+' заданий.</p>'+
+'<div class="kv"><span>Суммарное время засчитанных</span><b>'+nf(sum)+' с</b><span>Среднее время</span><b>'+(ok.length?nf(sum/ok.length):"—")+' с</b>'+
+'<span>Записей в журнале</span><b>'+S.log.length+'</b></div>'+
+'<div class="row mt"><button class="btn" data-act="go-survey">Заполнить анкету</button>'+
+'<button class="btn bt" data-act="go-ux">Открыть UX-метрики</button>'+
+'<button class="btn bo" data-act="exp-log" data-id="csv">Скачать лог CSV</button>'+
+'<button class="btn bo" data-act="modal-close">Закрыть</button></div>');
+render();}
+
+/* ---------- экспорт ---------- */
+function cq(v){var s=String(v==null?"":v);return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function csvCell(v){return '"'+String(typeof v==="string"?v:JSON.stringify(v==null?{}:v)).replace(/"/g,'""')+'"';}
+function toCSV(){return "timestamp,actor_id,actor_role,action,object_type,object_id,outcome,changes,context\n"+
+S.log.map(function(e){return [e.timestamp,e.actor_id,e.actor_role,e.action,e.object_type,e.object_id,e.outcome,csvCell(e.changes),csvCell(e.context)].join(",");}).join("\n");}
+function toJSONL(){return S.log.map(function(e){return JSON.stringify({timestamp:e.timestamp,actor:{id:e.actor_id,role:e.actor_role},
+action:e.action,object:{type:e.object_type,id:e.object_id},outcome:e.outcome,changes:e.changes,context:e.context});}).join("\n");}
+function toTXT(){return S.log.map(function(e){return e.timestamp+" actor="+e.actor_id+" role="+e.actor_role+" action="+e.action+
+" object="+e.object_type+":"+e.object_id+" outcome="+e.outcome+" corr="+e.context.correlation_id+
+(e.context.participant?' participant="'+e.context.participant+'"':"")+
+(Object.keys(e.changes).length?" change="+JSON.stringify(e.changes):"");}).join("\n");}
+function statsCSV(){var rows=allStats();
+var c="scenario,name,n,mean_s,sd_s,goms_s,t_obs,t_crit,ci_low,ci_high,h0\n";
+rows.forEach(function(r){var s=r.st;
+c+="S"+r.task.id+',"'+r.task.name+'",'+s.n+","+s.mean.toFixed(4)+","+s.sd.toFixed(4)+","+GOMS[r.task.id]+","+
+Math.abs(s.t).toFixed(4)+","+s.tc+","+s.lo.toFixed(4)+","+s.hi.toFixed(4)+","+(s.reject?"rejected":"not_rejected")+"\n";});
+c+="\nscenario,participant,rep,time_s,counted\n";
+S.runs.forEach(function(r){c+="S"+r.scenario+',"'+r.participant+'",'+(r.rep||1)+","+(r.ms/1000).toFixed(2)+","+(r.ok?1:0)+"\n";});
+return c;}
+function uxCSS(){var L=[];
+L.push("БЛОК 1. ПОПЫТКИ");
+L.push(["Участник","Сценарий","Попытка","Результат","Время_с","Клики","Целевые","Ложные","Переходы","Возвраты","Ошибки","Типы","Помощь","Поиски","Пустые","Успешные_поиски","SEQ"].map(cq).join(";"));
+S.runs.forEach(function(r){L.push([r.participant,"S"+r.scenario,(r.rep||1),OUTC[r.outcome||"success"],(r.ms/1000).toFixed(2),
+r.clicks||0,r.ctl||0,r.miss||0,r.nav||0,r.back||0,(r.errors||[]).length,(r.errors||[]).join("|"),
+r.assist?1:0,r.searches||0,r.zero||0,r.searchOk||0,r.seq==null?"":r.seq].map(cq).join(";"));});
+L.push("");L.push("БЛОК 2. АНКЕТЫ");
+L.push(["Участник"].concat(SUS_ITEMS.map(function(t,i){return "SUS_"+(i+1);})).concat(["UMUX_1","UMUX_2","NPS","CSAT","CES"])
+.concat(LIK_ITEMS.map(function(t,i){return "LIK_"+(i+1);})).concat(["SUS_итог","UMUX_итог","D1","D7"]).map(cq).join(";"));
+names().forEach(function(p){var sv=surv(p),su=susScore(sv.sus),um=umuxScore(sv.umux);
+L.push([p].concat(SUS_ITEMS.map(function(t,i){return sv.sus&&sv.sus[i]!=null?sv.sus[i]:"";}))
+.concat([sv.umux&&sv.umux[0]!=null?sv.umux[0]:"",sv.umux&&sv.umux[1]!=null?sv.umux[1]:"",
+sv.nps==null?"":sv.nps,sv.csat==null?"":sv.csat,sv.ces==null?"":sv.ces])
+.concat(LIK_ITEMS.map(function(t,i){return sv.lik&&sv.lik[i]!=null?sv.lik[i]:"";}))
+.concat([su==null?"":su.toFixed(1),um==null?"":um.toFixed(1),sv.d1==null?"":(sv.d1?1:0),sv.d7==null?"":(sv.d7?1:0)]).map(cq).join(";"));});
+L.push("");L.push("БЛОК 3. UX-МЕТРИКИ");
+L.push(["Группа","Метрика","Формула","Исходные_данные","Значение","Единица","Эталон","Статус","Вывод"].map(cq).join(";"));
+uxMetrics().forEach(function(m){L.push([UGN[m.g],m.name,m.f,m.inp,m.v==null?"":m.v.toFixed(4),m.u,m.b,UST[m.st],m.c].map(cq).join(";"));});
+return L.join("\n")+"\n";}
+function fullJSON(){return JSON.stringify({meta:{labs:[6,8],author:"Талипов А.А.",group:"ИВТ-ПО-302Б",
+project:"Шеринг-платформа",captured:stamp(),goms:GOMS,loaded:S.loaded},
+runs:S.runs,surveys:S.surveys,stats:allStats().map(function(r){return {scenario:r.task.id,stats:r.st};}),
+ux:uxMetrics(),log:S.log},null,2);}
+
+function loadCSVData(){
+openModal('<h3>Загрузить csv</h3><p class="lead">Будет загружен готовый набор данных: 8 участников, 96 попыток (10 сценариев в первой попытке и сценарий S4 во второй и третьей), заполненные анкеты и признаки использования функций. Текущие результаты и анкеты будут заменены.</p>'+
+'<div class="row"><button class="btn" id="lc-ok">Загрузить</button><button class="btn bo" id="lc-no">Отмена</button></div>');
+$("#lc-ok").onclick=function(){var d=loadedData();S.runs=d.runs;S.surveys=d.surveys;S.loaded=true;
+S.runs.forEach(function(r){if(!r.id)r.id=uid("run");});
+S.svName=PARTICIPANTS[0];save();closeModal();render();toast("Готовые данные загружены: "+S.runs.length+" попыток, "+PARTICIPANTS.length+" участников","g");};
+$("#lc-no").onclick=closeModal;}
+
+/* ---------- обработчики ---------- */
+function render(){var u=me();
+if(!u){$("#s-login").hidden=false;$("#shell").hidden=true;$("#hud").hidden=true;$("#main").classList.remove("testing");return;}
+$("#s-login").hidden=true;$("#shell").hidden=false;
+$("#wn").textContent=u.name;$("#wr").textContent=ROLES[u.role];
+go(S.screen||MENU[u.role][0][0]);
+if(S.series&&S.series.taskId!==null){$("#main").classList.add("testing");hud();}}
+
+$("#f-login").addEventListener("submit",function(e){e.preventDefault();
+var fd=new FormData(e.target);
+var a=ACCOUNTS.filter(function(x){return x.login===String(fd.get("login")).trim()&&x.password===String(fd.get("password"));})[0];
+if(!a){$("#lerr").hidden=false;$("#lerr").textContent="Неверный логин или пароль";
+logEvent("login","account",String(fd.get("login")),"failure",{reason:"invalid_credentials"});return;}
+$("#lerr").hidden=true;e.target.reset();
+S.session=a.id;S.sessionId=uid("sess");S.screen=MENU[a.role][0][0];
+S.objectId=null;S.contractId=null;S.editLot=null;S.filters={};
+logEvent("login","account",a.id,"success",{role:a.role});render();toast("Вы вошли как "+a.name,"g");});
+
+$("#f-lot").addEventListener("submit",function(e){e.preventDefault();
+var fd=new FormData(e.target),id=String(fd.get("id")||""),pub=e.submitter&&e.submitter.name==="publish";
+var v={address:String(fd.get("address")).trim(),district:String(fd.get("district")),rooms:+fd.get("rooms"),
+area:+fd.get("area"),price:+fd.get("price"),deposit:+fd.get("deposit"),schedule:String(fd.get("schedule")),
+quiet:String(fd.get("quiet")),cleaning:String(fd.get("cleaning")),split:String(fd.get("split")),
+smoking:fd.get("smoking")==="on",guests:fd.get("guests")==="on",pets:fd.get("pets")==="on"};
+if(!v.address||!v.area||!v.price||!v.deposit){toast("Заполните обязательные поля","r");err("form");
+logEvent("save_lot","lot",id||"new","failure",{reason:"required_fields"});return;}
+if(id){var o=obj(id),before={price:o.price,cleaning:o.cleaning};Object.keys(v).forEach(function(k){o[k]=v[k];});
+if(pub)o.status="published";
+logEvent("save_lot","lot",id,"success",{price:{old:before.price,new:v.price},cleaning:{old:before.cleaning,new:v.cleaning}});
+S.data.candidates.filter(function(c){return c.objectId===id;}).forEach(function(c){c.notified=true;});
+logEvent("notify_candidates","lot",id,"success",{});
+if(pub)logEvent("publish_lot","lot",id);
+toast(pub?"Лот сохранён и опубликован":"Изменения сохранены, кандидаты уведомлены","g");}
+else{var no={id:uid("obj"),score:80,status:pub?"published":"draft",owner:me().name};
+Object.keys(v).forEach(function(k){no[k]=v[k];});S.data.objects.push(no);
+logEvent("save_lot","lot",no.id,"success",v);if(pub)logEvent("publish_lot","lot",no.id);
+toast(pub?"Лот опубликован":"Лот сохранён как черновик","g");}
+S.editLot=null;save();go("lots");});
+
+$("#f-act").addEventListener("submit",function(e){e.preventDefault();
+var c=con(S.contractId);
+if(!c||!c.depositHeld){toast("Сначала выберите договор с удержанным депозитом","r");return;}
+var fd=new FormData(e.target);
+var a={id:uid("act"),contractId:c.id,electricity:String(fd.get("electricity")),cold:String(fd.get("cold")),
+hot:String(fd.get("hot")),note:String(fd.get("note")),photos:S.photos,at:stamp()};
+var i=-1;S.data.acts.forEach(function(x,k){if(x.contractId===c.id)i=k;});
+if(i>=0)S.data.acts[i]=a;else S.data.acts.push(a);
+S.data.prevMeters={electricity:a.electricity,cold:a.cold,hot:a.hot};
+feat("act");
+logEvent("save_act","act",a.id,"success",{electricity:a.electricity,cold:a.cold,hot:a.hot,photos:a.photos});
+save();toast("Акт приёмки сохранён","g");go("contract");});
+
+$("#f-block").addEventListener("submit",function(e){e.preventDefault();
+var fd=new FormData(e.target),u=String(fd.get("user")||""),r=String(fd.get("reason")||"");
+if(!u||!r){toast("Выберите пользователя и причину","r");err("form");return;}
+var b={id:uid("blk"),user:u,reason:r,date:new Date().toISOString().slice(0,10)};
+S.data.blacklist.push(b);logEvent("block_user","user",b.id,"success",{user:u,reason:r});
+e.target.reset();save();rDep();toast("Пользователь заблокирован: "+u,"a");});
+
+$("#lot-addr").addEventListener("input",function(e){
+var q=e.target.value.trim().toLowerCase(),box=$("#addr-sug");
+if(q.length<2){box.hidden=true;return;}
+var m=STREETS.filter(function(s){return s.toLowerCase().indexOf(q)>=0;}).slice(0,6);
+if(!m.length){box.hidden=true;return;}
+box.innerHTML=m.map(function(s){return '<button type="button" data-act="pick-addr" data-id="'+esc(s)+'">'+esc(s)+'</button>';}).join("");
+box.hidden=false;});
+$("#lot-price").addEventListener("input",function(e){var p=+e.target.value,d=$("#lot-dep");
+if(p>0){d.value=Math.round(p/2);logEvent("autofill_deposit","lot",S.editLot||"new","success",{deposit:Math.round(p/2)});}});
+
+$("#main").addEventListener("pointerdown",function(e){
+var sr=S.series;if(!sr||sr.taskId===null)return;
+if(PROTO_SCREENS.indexOf(S.screen)<0)return;
+sr.clicks++;
+var c=e.target.closest("button,a,input,select,textarea,label");
+if(!c||c.disabled){sr.miss++;if(c&&c.disabled)err("block");}else sr.ctl++;
+hud();},true);
+
+document.addEventListener("click",function(e){
+if(e.target.id==="modal"){closeModal();return;}
+var el=e.target.closest("[data-act]");if(!el)return;
+var a=el.getAttribute("data-act"),id=el.getAttribute("data-id"),d=S.data;
+if(a==="go"){go(id);return;}
+if(a==="go-survey"){closeModal();go("survey");return;}
+if(a==="go-ux"){closeModal();go("ux");return;}
+if(a==="logout"){logEvent("logout","account",S.session);S.session=null;S.sessionId=null;S.screen=null;S.series=null;
+save();closeModal();$("#hud").hidden=true;$("#main").classList.remove("testing");render();return;}
+if(a==="modal-close"){closeModal();return;}
+if(a==="pick-addr"){$("#lot-addr").value=id;$("#addr-sug").hidden=true;logEvent("pick_address","lot",S.editLot||"new","success",{address:id});return;}
+if(a==="find"){S.filters={budget:$("#fl-budget").value,schedule:$("#fl-schedule").value,district:$("#fl-district").value,sort:$("#fl-sort").value};
+var L=d.objects.filter(function(o){return o.status==="published";});
+if(S.filters.budget)L=L.filter(function(o){return o.price<=+S.filters.budget;});
+if(S.filters.schedule)L=L.filter(function(o){return o.schedule===S.filters.schedule||o.schedule==="any";});
+if(S.filters.district)L=L.filter(function(o){return o.district===S.filters.district;});
+if(S.filters.schedule)feat("filter");
+if(S.series&&S.series.taskId!==null){S.series.searches++;S.series.pend=true;if(!L.length){S.series.zero++;err("zero");}}
+logEvent("find_objects","search","objects","success",S.filters);save();rObjects();hud();
+toast(L.length?"Поиск выполнен":"Пустая выдача — измените фильтры",L.length?"g":"a");return;}
+if(a==="find-reset"){S.filters={};logEvent("reset_search","search","objects");save();rObjects();return;}
+if(a==="preset"){$("#fl-budget").value=id;S.filters.budget=id;
+logEvent("set_search_attrs","search","budget","success",{field:"budget",value:id,preset:true});save();rObjects();return;}
+if(a==="open-object"){if(S.series&&S.series.taskId===4&&id!=="obj_004")err("wrong");
+if(S.series&&S.series.pend){S.series.searchOk++;S.series.pend=false;}
+S.objectId=id;save();go("object");return;}
+if(a==="apply"){var ap={id:uid("app"),objectId:id,seeker:me().name,status:"pending"};
+d.applications.push(ap);logEvent("submit_application","application",ap.id,"success",{object_id:id});
+save();rObject();toast("Заявка на заселение подана","g");return;}
+if(a==="open-offer"){S.contractId=id;save();go("contract");return;}
+if(a==="sign-offer"){var c=con(id);c.offerSigned=true;logEvent("sign_offer","contract",id);save();rContract();toast("Оферта подписана","g");return;}
+if(a==="freeze"){var c=con(id),o=obj(c.objectId);
+openModal('<h3>Заморозка депозита</h3><p class="lead">Средства резервируются на эскроу-счёте платформы до завершения аренды.</p>'+
+'<div class="kv"><span>Объект</span><b>'+esc(title(o))+'</b><span>Адрес</span><b>'+esc(o.address)+'</b>'+
+'<span>Сумма депозита</span><b style="color:var(--blue)">'+money(o.deposit)+' ₽</b><span>Договор</span><b class="mono">'+c.id+'</b>'+
+'<span>Условие возврата</span><b>после акта выселения</b></div>'+
+'<div class="row mt"><button class="btn bg" data-act="freeze-ok" data-id="'+c.id+'">Подтвердить заморозку</button>'+
+'<button class="btn bo" data-act="modal-close">Отмена</button></div>');return;}
+if(a==="freeze-ok"){var c=con(id),o=obj(c.objectId);c.depositHeld=true;feat("escrow");
+if(!d.deposits.some(function(x){return x.user===me().name&&x.objectId===c.objectId&&x.status==="held";}))
+d.deposits.push({id:uid("dep"),user:me().name,objectId:c.objectId,amount:o.deposit,status:"held",debt:0});
+logEvent("freeze_deposit","deposit",c.id,"success",{amount:o.deposit});save();closeModal();rContract();
+toast("Депозит удержан на эскроу-счёте","g");return;}
+if(a==="open-act"){S.contractId=id;save();go("act");return;}
+if(a==="act-photo"){S.photos++;$("#act-ph").textContent="Прикреплено фото: "+S.photos;
+logEvent("attach_photo","act",S.contractId||"new","success",{count:S.photos});save();return;}
+if(a==="lot-new"){S.editLot=null;save();go("lot-form");return;}
+if(a==="lot-edit"){S.editLot=id;save();go("lot-form");return;}
+if(a==="lot-publish"){var o=obj(id);o.status="published";logEvent("publish_lot","lot",id);save();rLots();toast("Лот опубликован","g");return;}
+if(a==="lot-del"){var o=obj(id);
+openModal('<h3>Удаление лота</h3><p class="lead">Лот «'+esc(title(o))+', '+esc(o.address)+'» будет удалён.</p>'+
+'<div class="row"><button class="btn br" data-act="lot-del-ok" data-id="'+id+'">Удалить</button><button class="btn bo" data-act="modal-close">Отмена</button></div>');return;}
+if(a==="lot-del-ok"){d.objects=d.objects.filter(function(o){return o.id!==id;});
+logEvent("delete_lot","lot",id);save();closeModal();rLots();toast("Лот удалён","a");return;}
+if(a==="scoring"){var c=d.candidates.filter(function(x){return x.id===id;})[0];feat("scoring");
+logEvent("view_scoring","candidate",id,"success",{score:c.score});
+openModal('<h3>Скоринг-балл кандидата</h3><p class="lead">'+esc(c.name)+' · порог совместимости — 80 баллов.</p>'+
+'<div class="kv"><span>Финансовая надёжность</span><b>'+Math.min(100,c.score+4)+' / 100</b><span>Совпадение графика</span><b>'+c.score+' / 100</b>'+
+'<span>Бытовые привычки</span><b>'+Math.max(0,c.score-6)+' / 100</b><span>Итоговый балл</span><b style="color:'+(c.score>=80?"var(--green)":"var(--red)")+'">'+c.score+' / 100</b>'+
+'<span>Заключение</span><b>'+(c.score>=80?"Выше порога":"Ниже порога")+'</b></div>'+
+'<div class="row mt"><button class="btn" data-act="modal-close">Закрыть</button></div>');save();return;}
+if(a==="cand-ok"){var c=d.candidates.filter(function(x){return x.id===id;})[0];c.status="approved";
+var ap=d.applications.filter(function(x){return x.objectId===c.objectId&&x.seeker===c.name;})[0];
+if(!ap){ap={id:uid("app"),objectId:c.objectId,seeker:c.name,status:"approved"};d.applications.push(ap);}else ap.status="approved";
+c.applicationId=ap.id;logEvent("approve_candidate","candidate",id,"success",{score:c.score});
+save();rCand();toast("Кандидат одобрен — сформируйте договор","g");return;}
+if(a==="cand-no"){var c=d.candidates.filter(function(x){return x.id===id;})[0];c.status="rejected";
+logEvent("reject_candidate","candidate",id);save();rCand();toast("Кандидат отклонён","a");return;}
+if(a==="mk-contract"){var c=d.candidates.filter(function(x){return x.id===id;})[0];
+if(d.contracts.some(function(x){return x.applicationId===c.applicationId;})){toast("Договор уже сформирован","a");rCand();return;}
+var cc={id:uid("con"),objectId:c.objectId,applicationId:c.applicationId,offerSigned:false,ownerSigned:false,depositHeld:false};
+d.contracts.push(cc);logEvent("create_contract","contract",cc.id);save();rCand();toast("Цифровой договор сформирован","g");return;}
+if(a==="sign-contract"){var c=con(id);c.ownerSigned=true;logEvent("sign_contract","contract",id);save();
+if(S.screen==="candidates")rCand();else rContracts();toast("Договор подписан инициатором","g");return;}
+if(a==="docs"){var v=d.verifications.filter(function(x){return x.id===id;})[0];
+logEvent("view_documents","verification",id);
+openModal('<h3>Документы пользователя</h3><p class="lead">'+esc(v.name)+' · заявление от '+v.date+'</p>'+
+'<div class="kv"><span>Документ</span><b>Паспорт РФ</b><span>Серия и номер</span><b>'+esc(v.passport)+'</b>'+
+'<span>Кем выдан</span><b>'+esc(v.issued)+'</b><span>Скан главной страницы</span><b style="color:var(--green)">Загружен</b>'+
+'<span>Фото с документом</span><b style="color:var(--green)">Загружено</b></div>'+
+'<div class="row mt"><button class="btn bg" data-act="ver-ok" data-id="'+id+'"'+(v.status!=="pending"?" disabled":"")+'>Одобрить верификацию</button>'+
+'<button class="btn bo" data-act="modal-close">Закрыть</button></div>');save();return;}
+if(a==="ver-ok"){var v=d.verifications.filter(function(x){return x.id===id;})[0];v.status="approved";
+logEvent("approve_verification","verification",id);save();closeModal();rVerify();toast("Профиль верифицирован: "+v.name,"g");return;}
+if(a==="ver-no"){var v=d.verifications.filter(function(x){return x.id===id;})[0];v.status="rejected";
+logEvent("reject_verification","verification",id);save();closeModal();rVerify();toast("Верификация отклонена","a");return;}
+if(a==="materials"){var dd=d.disputes.filter(function(x){return x.id===id;})[0];
+logEvent("view_materials","dispute",id);
+openModal('<h3>Материалы спора</h3><p class="lead">'+esc(dd.subject)+' · '+esc(dd.parties)+'</p>'+
+'<div class="kv"><span>Акт приёмки при заселении</span><b style="color:var(--green)">Приложен</b><span>Фото повреждений</span><b style="color:var(--green)">3 файла</b>'+
+'<span>Переписка сторон</span><b style="color:var(--green)">12 сообщений</b><span>Показания счётчиков</span><b>Зафиксированы</b>'+
+'<span>Сумма претензии</span><b style="color:var(--red)">'+money(dd.claim)+' ₽</b></div>'+
+'<div class="row mt"><button class="btn ba" data-act="decide" data-id="'+id+'"'+(dd.status!=="open"?" disabled":"")+'>Принять решение</button>'+
+'<button class="btn bo" data-act="modal-close">Закрыть</button></div>');save();return;}
+if(a==="decide"){var dd=d.disputes.filter(function(x){return x.id===id;})[0];
+openModal('<h3>Решение по спору</h3><p class="lead">'+esc(dd.subject)+'. Решение определяет судьбу депозита.</p>'+
+'<div class="f"><label>Решение</label><select id="dk"><option value="withhold">Удержать часть депозита</option><option value="refund">Вернуть депозит полностью</option></select></div>'+
+'<div class="f"><label>Сумма удержания, ₽</label><input id="ds" type="number" value="'+dd.claim+'"></div>'+
+'<div class="row"><button class="btn ba" data-act="decide-ok" data-id="'+id+'">Зафиксировать решение</button>'+
+'<button class="btn bo" data-act="modal-close">Отмена</button></div>');return;}
+if(a==="decide-ok"){var dd=d.disputes.filter(function(x){return x.id===id;})[0];
+var k=$("#dk").value,s=+$("#ds").value||0;
+dd.status="resolved";dd.decision=k;dd.held=k==="withhold"?s:0;feat("arbitr");
+logEvent("decide_dispute","dispute",id,"success",{decision:k,amount:dd.held});save();closeModal();rDisp();
+toast("Решение зафиксировано, спор закрыт","g");return;}
+if(a==="refund"){var x=d.deposits.filter(function(z){return z.id===id;})[0];
+var disp=d.disputes.filter(function(z){return z.depositId===id&&z.status==="resolved"&&z.decision==="withhold";})[0];
+var back=x.amount-(disp?disp.held:0);
+openModal('<h3>Возврат депозита</h3><p class="lead">Открытых споров и задолженностей не выявлено. Средства возвращаются с эскроу-счёта.</p>'+
+'<div class="kv"><span>Пользователь</span><b>'+esc(x.user)+'</b><span>Депозит</span><b>'+money(x.amount)+' ₽</b>'+
+'<span>Удержано по арбитражу</span><b>'+money(disp?disp.held:0)+' ₽</b><span>К возврату</span><b style="color:var(--green)">'+money(back)+' ₽</b></div>'+
+'<div class="row mt"><button class="btn bg" data-act="refund-ok" data-id="'+id+'">Выполнить возврат</button>'+
+'<button class="btn bo" data-act="modal-close">Отмена</button></div>');return;}
+if(a==="refund-ok"){var x=d.deposits.filter(function(z){return z.id===id;})[0];x.status="released";
+logEvent("refund_deposit","deposit",id,"success",{amount:x.amount});save();closeModal();rDep();toast("Депозит возвращён: "+x.user,"g");return;}
+if(a==="withhold"){var x=d.deposits.filter(function(z){return z.id===id;})[0];x.status="withheld";
+logEvent("withhold_deposit","deposit",id,"success",{amount:x.amount});save();rDep();toast("Депозит удержан","a");return;}
+if(a==="unblock"){d.blacklist=d.blacklist.filter(function(b){return b.id!==id;});
+logEvent("unblock_user","user",id);save();rDep();toast("Пользователь разблокирован","g");return;}
+if(a==="series-start"){startSeries();return;}
+if(a==="one-start"){startOne();return;}
+if(a==="learn-start"){startLearn();return;}
+if(a==="task-assist"){if(S.series&&S.series.taskId!==null){S.series.assist=true;hud();toast("Помощь исследователя отмечена","a");}return;}
+if(a==="task-partial"){partialTask();return;}
+if(a==="task-fail"){failTask();return;}
+if(a==="series-stop"){stopSeries();return;}
+if(a==="series-reset"){S.data=seed();S.objectId=null;S.contractId=null;S.editLot=null;S.filters={};save();render();
+toast("Данные прототипа возвращены к исходному состоянию","g");return;}
+if(a==="load-csv"){loadCSVData();return;}
+if(a==="runs-clear"){openModal('<h3>Очистка результатов</h3><p class="lead">Все записанные прохождения и анкеты будут удалены. Журнал событий сохранится.</p>'+
+'<div class="row"><button class="btn br" data-act="runs-clear-ok">Очистить</button><button class="btn bo" data-act="modal-close">Отмена</button></div>');return;}
+if(a==="runs-clear-ok"){S.runs=[];S.surveys={};S.loaded=false;save();closeModal();render();toast("Результаты очищены","a");return;}
+if(a==="sv-clear"){if(S.svName){S.surveys[S.svName]=blankSurvey();save();rSurvey();toast("Анкета участника очищена","a");}return;}
+if(a==="exp-log"){var c=id==="csv"?toCSV():id==="jsonl"?toJSONL():toTXT();
+download("sharing_log."+(id==="jsonl"?"jsonl":id==="csv"?"csv":"txt"),c,id==="csv"?"text/csv":"text/plain");
+logEvent("export_log","log",id,"success",{format:id,records:S.log.length});
+if(S.screen==="journal")rJournal();if(S.screen==="tests")rTests();toast("Журнал выгружен: "+id.toUpperCase(),"g");return;}
+if(a==="exp-stats"){download("sharing_stats.csv",statsCSV(),"text/csv");toast("Расчёты Стьюдента выгружены","g");return;}
+if(a==="exp-ux"){download("sharing_ux.csv",uxCSS(),"text/csv");toast("UX-метрики выгружены","g");return;}
+if(a==="exp-json"){download("sharing_data.json",fullJSON(),"application/json");toast("Полный снимок выгружен","g");return;}
+if(a==="log-clear"){S.log=[];save();rJournal();toast("Журнал очищен","a");return;}
+});
+
+document.addEventListener("change",function(e){var t=e.target;
+if(t.id&&t.id.indexOf("fl-")===0){var f=t.id.replace("fl-","");S.filters[f]=t.value;
+logEvent("set_search_attrs","search",f,"success",{field:f,value:t.value});save();return;}
+if(t.closest&&t.closest("#f-act")&&["electricity","cold","hot"].indexOf(t.name)>=0){
+logEvent("enter_meters","act",S.contractId||"new","success",{field:t.name,value:t.value});return;}
+if(t.id==="sv-name"){S.svName=t.value;save();rSurvey();return;}
+});
+
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();var b=$("#addr-sug");if(b)b.hidden=true;}});
+document.addEventListener("click",function(e){
+if(!e.target.closest("#lot-addr")&&!e.target.closest("#addr-sug")){var b=$("#addr-sug");if(b)b.hidden=true;}},true);
+
+render();
+})();
+</script>
+</body>
+</html>
